@@ -1,0 +1,7 @@
+node_modules/
+out/
+# Se generan con `npm run preparar`: copias de las capturas y la duración de cada voz.
+public/capturas/
+# Las voces y la música pesan 20 MB; se guardan en entregas/guia/videos (ver docs/guia/README.md).
+public/voz/
+public/musica/

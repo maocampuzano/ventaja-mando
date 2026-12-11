@@ -1,0 +1,29 @@
+{
+  "name": "comando-videos",
+  "version": "1.0.0",
+  "description": "Videos de la guía de Comando (Remotion): voz por escena, capturas de la demo y subtítulos",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "preparar": "node scripts/preparar.mjs",
+    "estudio": "npm run preparar && remotion studio",
+    "renderizar": "npm run preparar && node scripts/renderizar.mjs",
+    "tipos": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.539",
+    "@remotion/google-fonts": "4.0.539",
+    "@remotion/media": "4.0.539",
+    "@remotion/transitions": "4.0.539",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "remotion": "4.0.539"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "@types/web": "0.0.166",
+    "typescript": "5.9.3"
+  },
+  "allowScripts": { "esbuild": false }
+}
