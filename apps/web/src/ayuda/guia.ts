@@ -208,6 +208,8 @@ export const CAPITULOS: Capitulo[] = [
       { titulo: "Entre con su correo", texto: "Escriba el correo con el que lo invitaron y su contraseña. Si todavía no tiene cuenta, pídale la invitación a la gerencia: sin invitación vigente no se puede crear un usuario." },
       { titulo: "Active la verificación en dos pasos", texto: "La gerencia y la administración entran siempre con un segundo código. La primera vez, Comando muestra un código QR: escanéelo con una app autenticadora (Google Authenticator, Microsoft Authenticator o similar) y escriba los seis números que aparecen. Desde ahí, cada ingreso pide el código del momento." },
       { titulo: "Pruebe antes con la demostración", texto: "En la página de entrada, «Véalo por dentro» abre una campaña inventada a la Gobernación del Caquetá. Elija un rol y recorra su espacio sin contraseña y sin tocar datos reales." },
+      { titulo: "Siga el recorrido de bienvenida", texto: "La primera vez que entra al panel, un recorrido de seis pasos le muestra sus secciones, dónde empezar el día y el botón «?». Puede saltarlo y repetirlo cuando quiera desde Ayuda → «Repetir el recorrido»." },
+      { titulo: "Pida ayuda en cada pantalla", texto: "Arriba a la derecha de cada pantalla, el botón «?» abre la explicación de esa pantalla (su papel en la campaña, el paso a paso y lo que dice la ley) sin salir de ella. «Ver en la guía completa» lo lleva al capítulo en Ayuda." },
     ],
     consejo: "Si cambia de celular, pase antes su app autenticadora al teléfono nuevo. Si lo pierde, escriba a soporte de Comando para restablecer el segundo paso.",
   },

@@ -1,7 +1,7 @@
 // Las guías de uso dentro del panel (Ayuda) y listas para imprimir a PDF: ?guia=imprimir&cual=gerencia|lider|testigo
 // y la tarjeta del testigo, ?guia=tarjeta. El contenido está en guia.ts, guiaLider.ts y guiaTestigo.ts; las capturas,
 // en public/guia (las toman `npm run guia:capturas` en apps/web y en apps/movil).
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Capitulo, Diagrama, Seccion } from "./guia";
 import { ARCHIVO_TARJETA, GUIAS, URL_APP_DEMO, enlacePractica, type GuiaDef } from "./guias";
 import { Logo } from "../comunes";
@@ -73,10 +73,12 @@ const IconoLey = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg>
 );
 
-/** Un capítulo: lo mismo en pantalla y en papel. En las guías de la app, la captura del celular va al lado del texto. */
-function CapituloGuia({ c, numero, celular }: { c: Capitulo; numero: number; celular: boolean }) {
-  const practica = enlacePractica(c);
-  const imagen = c.pantalla && (
+/** Un capítulo: lo mismo en pantalla y en papel. En las guías de la app, la captura del celular va al lado del texto.
+ *  «compacto» es el capítulo que abre el botón «?» de cada pantalla: sin número, sin captura (la persona ya está en
+ *  esa pantalla) y sin el enlace a la demo. */
+export function CapituloGuia({ c, numero, celular, compacto = false }: { c: Capitulo; numero?: number; celular: boolean; compacto?: boolean }) {
+  const practica = !compacto && enlacePractica(c);
+  const imagen = !compacto && c.pantalla && (
     <figure className={celular ? "guia-captura guia-captura-celular" : "guia-captura"}>
       <img src={`guia/${c.pantalla}.jpg`} alt={`Pantalla de ${c.titulo} en la demostración, con datos ficticios`} loading="lazy" />
     </figure>
@@ -93,9 +95,9 @@ function CapituloGuia({ c, numero, celular }: { c: Capitulo; numero: number; cel
     </>
   );
   return (
-    <article className="guia-cap" id={`cap-${c.id}`} aria-labelledby={`tit-${c.id}`}>
+    <article className={compacto ? "guia-cap guia-cap-compacto" : "guia-cap"} id={compacto ? undefined : `cap-${c.id}`} aria-labelledby={`tit-${c.id}`}>
       <header className="guia-cap-cabeza">
-        <span className="guia-cap-num" aria-hidden="true">{numero}</span>
+        {numero !== undefined && <span className="guia-cap-num" aria-hidden="true">{numero}</span>}
         <div>
           <h2 id={`tit-${c.id}`}>{c.titulo}</h2>
           <p className="guia-promesa">{c.promesa}</p>
@@ -134,8 +136,9 @@ function CapituloGuia({ c, numero, celular }: { c: Capitulo; numero: number; cel
 
 const numerosDe = (g: GuiaDef) => new Map(g.capitulos.map((c, i) => [c.id, i + 1]));
 
-/** Pantalla de Ayuda del panel: la guía de la gerencia (índice, búsqueda y capítulos) y las guías para el equipo. */
-export function Ayuda() {
+/** Pantalla de Ayuda del panel: la guía de la gerencia (índice, búsqueda y capítulos) y las guías para el equipo.
+ *  «capitulo» la abre en ese capítulo (desde «Ver en la guía completa» del botón «?»). */
+export function Ayuda({ capitulo, alRepetirRecorrido }: { capitulo?: string; alRepetirRecorrido?: () => void } = {}) {
   const g = GUIAS.gerencia;
   const numeros = useMemo(() => numerosDe(g), [g]);
   const [texto, setTexto] = useState("");
@@ -145,6 +148,9 @@ export function Ayuda() {
     return g.capitulos.filter((c) => JSON.stringify(c).toLowerCase().includes(q));
   }, [texto, g]);
   const capitulosDe = (parte: string) => visibles.filter((c) => c.parte === parte);
+  useEffect(() => {
+    if (capitulo) document.getElementById(`cap-${capitulo}`)?.scrollIntoView({ block: "start" });
+  }, [capitulo]);
 
   return (
     <div className="pagina">
@@ -154,7 +160,10 @@ export function Ayuda() {
           <h1>Guía de Comando</h1>
           <p className="tenue">Cómo usar cada pantalla, paso a paso. Las imágenes son de la demostración, con datos ficticios.</p>
         </div>
-        <a className="btn" href={g.archivo} download>Descargar la guía en PDF</a>
+        <div className="guia-acciones">
+          {alRepetirRecorrido && <button className="btn" onClick={alRepetirRecorrido}>Repetir el recorrido</button>}
+          <a className="btn" href={g.archivo} download>Descargar la guía en PDF</a>
+        </div>
       </div>
 
       <section className="guia-equipo" aria-label="Guías para su equipo">

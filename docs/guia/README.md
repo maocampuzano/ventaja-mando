@@ -52,6 +52,8 @@ La prueba `apps/web/src/ayuda/guia.test.ts` falla si un capítulo apunta a una p
 1. Contenido de la guía del candidato y la gerencia, y capturas automáticas. *(hecha)*
 2. PDF con índice navegable y página de Ayuda dentro del panel. *(hecha)*
 3. Guías cortas del líder y del testigo, y tarjeta imprimible para el día E. *(hecha)*
-4. Botón «?» en cada pantalla y recorrido guiado la primera vez.
+4. Botón «?» en cada pantalla y recorrido guiado la primera vez. *(hecha)*
+   - El botón «?» abre el capítulo de la pantalla en un panel lateral. Qué capítulo explica cada pantalla está en `CAPITULO_DE_VISTA` (`apps/web/src/ayuda/recorrido.ts`); si agrega una pantalla, agréguela ahí (la prueba `recorrido.test.ts` revisa que el capítulo exista).
+   - El recorrido de bienvenida (seis pasos, según el rol) sale la primera vez que cada persona entra al panel en ese navegador y se repite desde Ayuda. Se recuerda en `localStorage` (`comando-recorrido`, con el identificador interno de la persona, no su correo ni su nombre). El valor `todos` lo apaga: lo usan las pruebas y las capturas.
 5. Videos: completo y clips cortos por capítulo, con voz generada con IA en tono comercial. Por ahora no se publican en YouTube (decisión de Mauricio del 11/12/2026).
 6. Opcional: el Asesor IA responde dudas de uso a partir de la guía.
