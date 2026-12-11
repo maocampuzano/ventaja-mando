@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { PANTALLAS } from "../../guia/pantallas";
 import { CAPITULOS, PARTES } from "./guia";
+import { GUIAS, enlacePractica } from "./guias";
 
 const capturas = (id: string) => fileURLToPath(new URL(`../../public/guia/${id}.jpg`, import.meta.url));
 
@@ -46,5 +47,18 @@ describe("guía de uso", () => {
   it("los textos no prometen lo que Comando no hace (WhatsApp masivo, bots, resultados oficiales)", () => {
     const todo = JSON.stringify(CAPITULOS).toLowerCase();
     expect(todo).not.toMatch(/bot de whatsapp|envío masivo por whatsapp|resultado oficial de la elección/);
+  });
+
+  it("las guías del líder y del testigo tienen sus capturas de la app y practican en la app de demostración", () => {
+    for (const g of [GUIAS.lider, GUIAS.testigo]) {
+      const ids = g.capitulos.map((c) => c.id);
+      expect(new Set(ids).size, g.id).toBe(ids.length);
+      for (const c of g.capitulos) {
+        expect(g.partes.some((p) => p.id === c.parte), c.id).toBe(true);
+        if (c.pantalla) expect(existsSync(capturas(c.pantalla)), `falta apps/web/public/guia/${c.pantalla}.jpg`).toBe(true);
+        if (c.practicar) expect(enlacePractica(c), c.id).toMatch(/^https:\/\/app-demo\./);
+      }
+      expect(JSON.stringify(g.capitulos).toLowerCase()).not.toMatch(/infla|bot de whatsapp|resultado oficial de la elección/);
+    }
   });
 });

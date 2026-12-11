@@ -1,16 +1,17 @@
-// La guía de uso dentro del panel (Ayuda) y la misma guía lista para imprimir a PDF (?guia=imprimir).
-// El contenido está en guia.ts; las capturas, en public/guia (las toma `npm run guia:capturas`).
+// Las guías de uso dentro del panel (Ayuda) y listas para imprimir a PDF: ?guia=imprimir&cual=gerencia|lider|testigo
+// y la tarjeta del testigo, ?guia=tarjeta. El contenido está en guia.ts, guiaLider.ts y guiaTestigo.ts; las capturas,
+// en public/guia (las toman `npm run guia:capturas` en apps/web y en apps/movil).
 import { useMemo, useState } from "react";
-import { ARCHIVO_PDF, CAPITULOS, PARTES, URL_DEMO, type Capitulo, type Diagrama, type Seccion } from "./guia";
+import type { Capitulo, Diagrama, Seccion } from "./guia";
+import { ARCHIVO_TARJETA, GUIAS, URL_APP_DEMO, enlacePractica, type GuiaDef } from "./guias";
 import { Logo } from "../comunes";
 import "./guia.css";
 
-
-const capitulosDe = (parte: string) => CAPITULOS.filter((c) => c.parte === parte);
 const NUMEROS_EN_LETRAS = ["", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce",
   "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte", "veintiuno", "veintidós",
   "veintitrés", "veinticuatro", "veinticinco"];
 const enLetras = (n: number) => NUMEROS_EN_LETRAS[n] ?? String(n);
+const mayuscula = (t: string) => t.replace(/^./, (x) => x.toUpperCase());
 
 /** Los recorridos que explica la guía, paso a paso. Son una secuencia, por eso van numerados y con flechas. */
 const FLUJOS: Record<Diagrama, { titulo: string; pasos: { titulo: string; detalle: string }[]; vuelta?: string }> = {
@@ -67,10 +68,30 @@ function SeccionGuia({ s }: { s: Seccion }) {
     </section>
   );
 }
-const enlaceDemo = (c: Capitulo) => `${URL_DEMO}/${c.practicar}`;
 
-/** Un capítulo: lo mismo en pantalla y en papel. */
-function CapituloGuia({ c, numero }: { c: Capitulo; numero: number }) {
+const IconoLey = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg>
+);
+
+/** Un capítulo: lo mismo en pantalla y en papel. En las guías de la app, la captura del celular va al lado del texto. */
+function CapituloGuia({ c, numero, celular }: { c: Capitulo; numero: number; celular: boolean }) {
+  const practica = enlacePractica(c);
+  const imagen = c.pantalla && (
+    <figure className={celular ? "guia-captura guia-captura-celular" : "guia-captura"}>
+      <img src={`guia/${c.pantalla}.jpg`} alt={`Pantalla de ${c.titulo} en la demostración, con datos ficticios`} loading="lazy" />
+    </figure>
+  );
+  const cuerpo = (
+    <>
+      <h3 className="guia-subtitulo">Paso a paso</h3>
+      <ol className="guia-pasos">
+        {c.pasos.map((p) => (
+          <li key={p.titulo}><span><strong>{p.titulo}.</strong> {p.texto}</span></li>
+        ))}
+      </ol>
+      {c.secciones?.map((s) => <SeccionGuia key={s.titulo} s={s} />)}
+    </>
+  );
   return (
     <article className="guia-cap" id={`cap-${c.id}`} aria-labelledby={`tit-${c.id}`}>
       <header className="guia-cap-cabeza">
@@ -91,45 +112,39 @@ function CapituloGuia({ c, numero }: { c: Capitulo; numero: number }) {
         </aside>
       )}
       {c.diagrama && <Flujo d={c.diagrama} />}
-      {c.pantalla && (
-        <figure className="guia-captura">
-          <img src={`guia/${c.pantalla}.jpg`} alt={`Pantalla de ${c.titulo} en la demostración, con datos ficticios`} loading="lazy" />
-        </figure>
-      )}
-      <h3 className="guia-subtitulo">Paso a paso</h3>
-      <ol className="guia-pasos">
-        {c.pasos.map((p) => (
-          <li key={p.titulo}><span><strong>{p.titulo}.</strong> {p.texto}</span></li>
-        ))}
-      </ol>
-      {c.secciones?.map((s) => <SeccionGuia key={s.titulo} s={s} />)}
+      {celular && imagen ? (
+        <div className="guia-cap-celular"><div className="guia-cap-texto">{cuerpo}</div>{imagen}</div>
+      ) : (<>{imagen}{cuerpo}</>)}
       {c.ley && (
         <aside className="guia-ley" aria-label="Lo que dice la ley">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg>
+          <IconoLey />
           <div><strong>Lo que dice la ley</strong><p>{c.ley}</p></div>
         </aside>
       )}
       {c.consejo && <p className="guia-consejo"><strong>Consejo:</strong> {c.consejo}</p>}
-      {c.practicar && (
+      {practica && (
         <p className="guia-practicar">
-          <a href={enlaceDemo(c)} target="_blank" rel="noreferrer">Practicar en la demo</a>
-          <span className="guia-url">{enlaceDemo(c).replace(/^https:\/\//, "")}</span>
+          <a href={practica} target="_blank" rel="noreferrer">Practicar en la demo</a>
+          <span className="guia-url">{practica.replace(/^https:\/\//, "")}</span>
         </p>
       )}
     </article>
   );
 }
 
-const numeros = new Map(CAPITULOS.map((c, i) => [c.id, i + 1]));
+const numerosDe = (g: GuiaDef) => new Map(g.capitulos.map((c, i) => [c.id, i + 1]));
 
-/** Pantalla de Ayuda del panel: índice a la izquierda, búsqueda y los capítulos. */
+/** Pantalla de Ayuda del panel: la guía de la gerencia (índice, búsqueda y capítulos) y las guías para el equipo. */
 export function Ayuda() {
+  const g = GUIAS.gerencia;
+  const numeros = useMemo(() => numerosDe(g), [g]);
   const [texto, setTexto] = useState("");
   const visibles = useMemo(() => {
     const q = texto.trim().toLowerCase();
-    if (!q) return CAPITULOS;
-    return CAPITULOS.filter((c) => JSON.stringify(c).toLowerCase().includes(q));
-  }, [texto]);
+    if (!q) return g.capitulos;
+    return g.capitulos.filter((c) => JSON.stringify(c).toLowerCase().includes(q));
+  }, [texto, g]);
+  const capitulosDe = (parte: string) => visibles.filter((c) => c.parte === parte);
 
   return (
     <div className="pagina">
@@ -139,15 +154,28 @@ export function Ayuda() {
           <h1>Guía de Comando</h1>
           <p className="tenue">Cómo usar cada pantalla, paso a paso. Las imágenes son de la demostración, con datos ficticios.</p>
         </div>
-        <a className="btn" href={ARCHIVO_PDF} download>Descargar la guía en PDF</a>
+        <a className="btn" href={g.archivo} download>Descargar la guía en PDF</a>
       </div>
+
+      <section className="guia-equipo" aria-label="Guías para su equipo">
+        <div>
+          <h2>Guías para su equipo</h2>
+          <p className="tenue">Envíelas a sus líderes y testigos por WhatsApp o imprímalas. Cada una explica su app paso a paso.</p>
+        </div>
+        <ul>
+          <li><a href={GUIAS.lider.archivo} download><strong>Guía del líder</strong><span>Registrar con autorización, planillas, Mi gente y trabajo sin señal.</span></a></li>
+          <li><a href={GUIAS.testigo.archivo} download><strong>Guía del testigo</strong><span>Preparar la app, llegar a la mesa, novedades y foto del E-14.</span></a></li>
+          <li><a href={ARCHIVO_TARJETA} download><strong>Tarjeta del testigo para el día E</strong><span>Una página para llevar a la mesa, con la hora de cada paso.</span></a></li>
+        </ul>
+      </section>
+
       <div className="guia-cuerpo">
         <nav className="guia-indice" aria-label="Índice de la guía">
           <label className="campo">Buscar en la guía
             <input type="search" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Por ejemplo: planillas, E-14, autorización" />
           </label>
-          {PARTES.map((p) => {
-            const caps = capitulosDe(p.id).filter((c) => visibles.includes(c));
+          {g.partes.map((p) => {
+            const caps = capitulosDe(p.id);
             if (!caps.length) return null;
             return (
               <div key={p.id} className="guia-indice-parte">
@@ -159,14 +187,14 @@ export function Ayuda() {
         </nav>
         <div className="guia-capitulos">
           {visibles.length === 0 && <p className="tenue">No hay capítulos con «{texto}». Pruebe con otra palabra, por ejemplo «mapa» o «llamadas».</p>}
-          {PARTES.map((p) => {
-            const caps = capitulosDe(p.id).filter((c) => visibles.includes(c));
+          {g.partes.map((p) => {
+            const caps = capitulosDe(p.id);
             if (!caps.length) return null;
             return (
               <section key={p.id} className="guia-parte" aria-label={p.titulo}>
                 <h2 className="guia-parte-titulo">{p.titulo}</h2>
                 <p className="tenue">{p.entrada}</p>
-                {caps.map((c) => <CapituloGuia key={c.id} c={c} numero={numeros.get(c.id)!} />)}
+                {caps.map((c) => <CapituloGuia key={c.id} c={c} numero={numeros.get(c.id)!} celular={g.celular} />)}
               </section>
             );
           })}
@@ -177,24 +205,26 @@ export function Ayuda() {
   );
 }
 
-/** La guía completa para imprimir a PDF: portada, índice con enlaces, partes y capítulos. */
-export function GuiaImprimible() {
+/** Una guía completa para imprimir a PDF: portada, índice con enlaces, partes, capítulos y cierre. */
+export function GuiaImprimible({ guia: g }: { guia: GuiaDef }) {
+  const numeros = numerosDe(g);
+  const capitulosDe = (parte: string) => g.capitulos.filter((c) => c.parte === parte);
   return (
     <div className="guia guia-papel">
-      <section className="guia-portada">
+      <section className={g.celular ? "guia-portada guia-portada-app" : "guia-portada"}>
         <div className="guia-portada-marca"><Logo /> <span>Comando</span></div>
-        <img className="guia-portada-mapa" src="guia/mapa.jpg" alt="" />
+        <img className="guia-portada-mapa" src={`guia/${g.portada}.jpg`} alt="" />
         <div className="guia-portada-texto">
-          <h1>Guía de Comando</h1>
-          <p className="guia-portada-sub">Para el candidato y la gerencia de campaña</p>
+          <h1>{g.titulo}</h1>
+          <p className="guia-portada-sub">{g.subtitulo}</p>
           <p className="guia-portada-pie">Comando de Ventaja Electoral, edición Colombia.</p>
         </div>
       </section>
 
       <section className="guia-hoja guia-indice-papel" aria-label="Índice">
         <h2>Qué encontrará</h2>
-        <p className="guia-lead">{enLetras(CAPITULOS.length).replace(/^./, (x) => x.toUpperCase())} capítulos, en el orden en que una campaña los necesita. Primero, cómo está pensado Comando: los roles, el recorrido de la información y las cifras. Después, cada módulo: su papel en la campaña, dónde está, qué hacer paso a paso, los detalles que importan y qué exige la ley. Toque un capítulo para ir a él.</p>
-        {PARTES.map((p) => (
+        <p className="guia-lead">{mayuscula(enLetras(g.capitulos.length))} capítulos. {g.lead} Toque un capítulo para ir a él.</p>
+        {g.partes.map((p) => (
           <div key={p.id} className="guia-indice-bloque">
             <h3>{p.titulo}</h3>
             <p className="tenue">{p.entrada}</p>
@@ -207,35 +237,84 @@ export function GuiaImprimible() {
         ))}
         <aside className="guia-ley guia-nota-demo">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 8v5" /><path d="M12 16.5h.01" /></svg>
-          <div><strong>Todo lo que ve es ficticio</strong><p>Las pantallas son de una campaña inventada a la Gobernación del Caquetá. Los municipios y sus límites son reales (DANE); la candidata, los líderes, las personas y las cifras no. Cada capítulo trae un enlace para practicar en esa misma demostración.</p></div>
+          <div><strong>Todo lo que ve es ficticio</strong><p>Las pantallas son de una campaña inventada a la Gobernación del Caquetá. Los municipios y sus límites son reales (DANE); la candidata, los líderes, las personas y las cifras no. {g.practica}</p></div>
         </aside>
       </section>
 
-      {PARTES.map((p) => (
+      {g.partes.map((p, i) => (
         <div key={p.id}>
           <section className="guia-separador">
-            <p className="guia-separador-num">Parte {PARTES.indexOf(p) + 1}</p>
+            <p className="guia-separador-num">Parte {i + 1}</p>
             <h2>{p.titulo}</h2>
             <p>{p.entrada}</p>
           </section>
           {capitulosDe(p.id).map((c) => (
-            <section key={c.id} className="guia-hoja"><CapituloGuia c={c} numero={numeros.get(c.id)!} /></section>
+            <section key={c.id} className="guia-hoja"><CapituloGuia c={c} numero={numeros.get(c.id)!} celular={g.celular} /></section>
           ))}
         </div>
       ))}
 
-      <section className="guia-hoja guia-cierre">
-        <h2>Su primera semana con Comando</h2>
-        <ol className="guia-pasos">
-          <li><span><strong>Día 1.</strong> Fije el tope de gastos del CNE e invite a sus coordinadores.</span></li>
-          <li><span><strong>Día 2.</strong> Importe la base que ya tiene y revise lo que no entró.</span></li>
-          <li><span><strong>Día 3.</strong> Imprima las primeras planillas con su código QR y entréguelas a los líderes.</span></li>
-          <li><span><strong>Día 4.</strong> Cree el formulario de visita y la primera cola de llamadas.</span></li>
-          <li><span><strong>Día 5.</strong> Pregúntele al Asesor IA dónde actuar y apruebe la primera tarea.</span></li>
-          <li><span><strong>Antes del día E.</strong> Haga un simulacro con todos los testigos.</span></li>
-        </ol>
-        <p className="guia-lead">¿Necesita ayuda? Escriba a soporte de Comando. Esta guía se actualiza con cada versión: la más reciente está siempre en Ayuda, dentro del panel.</p>
-      </section>
+      {g.cierre && (
+        <section className="guia-hoja guia-cierre">
+          <h2>{g.cierre.titulo}</h2>
+          <ol className="guia-pasos">
+            {g.cierre.pasos.map((p) => <li key={p.titulo}><span><strong>{p.titulo}.</strong> {p.texto}</span></li>)}
+          </ol>
+          <p className="guia-lead">{g.cierre.texto}</p>
+        </section>
+      )}
+    </div>
+  );
+}
+
+/** Tarjeta del testigo para el día E: una página para imprimir y llevar a la mesa. Los horarios son los de diaE.ts. */
+export function TarjetaTestigo() {
+  return (
+    <div className="guia guia-papel guia-tarjeta">
+      <header className="guia-tarjeta-cabeza">
+        <div className="guia-portada-marca guia-tarjeta-marca"><Logo /> <span>Comando</span></div>
+        <div>
+          <h1>Tarjeta del testigo</h1>
+          <p>El día de la elección, en la mesa. Lleve el celular cargado y una batería externa.</p>
+        </div>
+      </header>
+
+      <dl className="guia-tarjeta-datos">
+        <div><dt>Mi puesto</dt><dd /></div>
+        <div><dt>Mi mesa</dt><dd /></div>
+        <div><dt>Mi coordinador</dt><dd /></div>
+        <div><dt>Su teléfono</dt><dd /></div>
+      </dl>
+
+      <ol className="guia-tarjeta-linea">
+        <li><strong>La víspera</strong><span>Abra la app con señal y compruebe que muestra su puesto y su mesa. Cargue el celular.</span></li>
+        <li><strong>Antes de las 8:00 a. m.</strong><span>Llegue al puesto, preséntese al jurado con su credencial de testigo.</span></li>
+        <li><strong>Mesa instalada</strong><span>Toque «Ya estoy en la mesa». Si no avisa en 30 minutos, el centro de mando lo busca.</span></li>
+        <li><strong>Durante la jornada</strong><span>Si algo pasa, «Reportar una novedad»: elija el tipo, escriba qué vio y envíela. No confronte a nadie.</span></li>
+        <li><strong>4:00 p. m., cierre</strong><span>Acompañe el conteo hasta el final.</span></li>
+        <li><strong>E-14 listo</strong><span>Foto de frente, todo el formulario visible y legible, una foto por hoja. Mire que el avance llegue al 100 %.</span></li>
+      </ol>
+
+      <div className="guia-tarjeta-columnas">
+        <section>
+          <h2>Si no hay señal</h2>
+          <ul>
+            <li>Todo queda guardado en el teléfono y se envía solo al volver la señal.</li>
+            <li>No desinstale la app ni cierre sesión con fotos pendientes.</li>
+            <li>Si dos horas después del cierre no ha podido enviar el E-14, busque señal o llame a su coordinador.</li>
+          </ul>
+        </section>
+        <section>
+          <h2>Nunca</h2>
+          <ul>
+            <li>tome fotos de tarjetones marcados, de votantes ni del cubículo;</li>
+            <li>ofrezca ni reciba nada a cambio del voto;</li>
+            <li>haga campaña dentro del puesto ni comparta las fotos del E-14 por fuera de la app.</li>
+          </ul>
+        </section>
+      </div>
+
+      <p className="guia-tarjeta-pie">Novedades urgentes: testigo no admitido, posible compra de votos, alteración del orden público. Lo que reúne la campaña es una consolidación privada, no el resultado oficial. Practique en {URL_APP_DEMO.replace(/^https:\/\//, "")} con testigo@demo.co.</p>
     </div>
   );
 }

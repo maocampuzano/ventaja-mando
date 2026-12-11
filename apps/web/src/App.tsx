@@ -8,7 +8,8 @@ import { sesionDemoPorRol } from "./datos/demo";
 import { armarTablero } from "./datos/tablero";
 import type { Sesion } from "./datos/tipos";
 import { AceptarInvitacion } from "./AceptarInvitacion";
-import { Ayuda, GuiaImprimible } from "./ayuda/PaginaGuia";
+import { Ayuda, GuiaImprimible, TarjetaTestigo } from "./ayuda/PaginaGuia";
+import { guiaDeLaDireccion } from "./ayuda/guias";
 import { Equipo } from "./Equipo";
 import { Formularios } from "./Formularios";
 import { Importar } from "./Importar";
@@ -92,7 +93,9 @@ export default function App() {
   const baja = /^#(?:b|baja)\/(.+)$/.exec(location.hash);
   if (baja) return <Baja fuente={fuente} token={decodeURIComponent(baja[1])} />;
   // La guía de uso lista para imprimir a PDF (npm run guia:pdf). No muestra datos: no necesita sesión.
-  if (new URLSearchParams(location.search).get("guia") === "imprimir") return <GuiaImprimible />;
+  const guia = new URLSearchParams(location.search).get("guia");
+  if (guia === "imprimir") return <GuiaImprimible guia={guiaDeLaDireccion(location.search)} />;
+  if (guia === "tarjeta") return <TarjetaTestigo />;
   if (sesion === undefined) return <main className="ingreso"><p className="tenue">Cargando…</p></main>;
   // Con una invitación en el enlace se muestra la invitación aunque ya haya una sesión abierta (por ejemplo, alguien
   // de otra campaña): AceptarInvitacion cierra la sesión si el correo no coincide.

@@ -16,7 +16,7 @@ export default defineConfig({
   },
   projects: [{ name: "telefono", use: { ...devices["Pixel 7"], browserName: "chromium" } }],
   webServer: {
-    command: "npx expo export --platform web --output-dir dist && node e2e/servir.mjs",
+    command: "npx expo export --platform web --output-dir dist --clear && node e2e/servir.mjs",
     url: "http://localhost:5180",
     timeout: 300_000,
     reuseExistingServer: !process.env.CI,
