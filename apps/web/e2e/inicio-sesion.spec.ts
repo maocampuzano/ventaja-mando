@@ -23,7 +23,7 @@ test("el gerente necesita el código de dos pasos y luego ve toda la campaña", 
   await page.getByLabel("Código").fill("123456");
   await page.getByRole("button", { name: "Verificar" }).click();
   await expect(page.getByRole("heading", { name: "Para hoy" })).toBeVisible();
-  await expect(menu(page).getByRole("button")).toHaveText(["Hoy", "Mi gente", "Contactar", "Cuentas", "Día E", "Cumplimiento", "Ajustes"]);
+  await expect(menu(page).getByRole("button")).toHaveText(["Hoy", "Mi gente", "Contactar", "Cuentas", "Día E", "Cumplimiento", "Ajustes", "Ayuda"]);
   await irA(page, "Mapa y asesor");
   await expect(page.locator("polygon.zona")).toHaveCount(16);
   await irA(page, "Líderes");
@@ -32,7 +32,7 @@ test("el gerente necesita el código de dos pasos y luego ve toda la campaña", 
 
 test("la coordinadora solo ve sus tres zonas y sus líderes", async ({ page }) => {
   await entrar(page, "coordinadora@demo.co");
-  await expect(menu(page).getByRole("button")).toHaveText(["Hoy", "Mi gente", "Día E"]);
+  await expect(menu(page).getByRole("button")).toHaveText(["Hoy", "Mi gente", "Día E", "Ayuda"]);
   await irA(page, "Mapa y asesor");
   await expect(page.locator("polygon.zona")).toHaveCount(3);
   await irA(page, "Líderes");
@@ -42,7 +42,7 @@ test("la coordinadora solo ve sus tres zonas y sus líderes", async ({ page }) =
 test("la candidata entra a su resumen y no ve la lista de líderes", async ({ page }) => {
   await entrar(page, "candidata@demo.co");
   await expect(page.getByRole("heading", { name: /Buenos días, Laura/ })).toBeVisible();
-  await expect(menu(page).getByRole("button")).toHaveText(["Hoy", "Mi gente", "Contactar", "Cuentas", "Día E"]);
+  await expect(menu(page).getByRole("button")).toHaveText(["Hoy", "Mi gente", "Contactar", "Cuentas", "Día E", "Ayuda"]);
 });
 
 test("salir vuelve a la pantalla de inicio de sesión", async ({ page }) => {

@@ -26,7 +26,7 @@ test("la coordinación ve «Hoy» con la meta de sus zonas y sin lo que es solo 
   await expect(page.getByRole("region", { name: "Cómo vamos frente a la meta" })).toContainText("meta de sus zonas");
   await expect(page.getByRole("region", { name: "Para hoy" }).getByText(/envío/)).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Avisos" }).getByText(/tope/)).toHaveCount(0);
-  await expect(menu(page).getByRole("button")).toHaveText(["Hoy", "Mi gente", "Día E"]);
+  await expect(menu(page).getByRole("button")).toHaveText(["Hoy", "Mi gente", "Día E", "Ayuda"]);
 });
 
 test("cada sección abre con sus pestañas y el enlace directo sigue funcionando", async ({ page }) => {

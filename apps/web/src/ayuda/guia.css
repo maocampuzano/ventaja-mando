@@ -1,0 +1,158 @@
+/* Guía de uso: la página de Ayuda del panel (.guia-panel, sigue el tema claro o «modo sala») y la misma guía en
+   papel (.guia-papel, siempre clara, con la portada en modo sala). Los títulos usan Archivo ancho (wdth 112) y
+   pesado: es el único gesto fuerte; el resto se mantiene sobrio, como el panel. */
+
+.guia { --guia-ancho: 112; color: var(--texto); }
+.guia h1, .guia h2, .guia-cap-num, .guia-separador-num {
+  font-variation-settings: "wdth" var(--guia-ancho);
+  font-stretch: 112%;
+  letter-spacing: -0.01em;
+}
+
+/* Capítulo -------------------------------------------------------------------------------------------------- */
+.guia-cap { display: grid; gap: 16px; }
+.guia-cap-cabeza { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start; }
+.guia-cap-num {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
+  background: var(--acento); color: #fff; font-weight: 750; font-size: 20px;
+}
+.guia-cap h2 { margin: 0; font-size: 26px; font-weight: 750; line-height: 1.15; }
+.guia-promesa { margin: 6px 0 0; font-size: 16px; color: var(--tenue); max-width: 62ch; }
+.guia-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.guia-meta div { border-top: 2px solid var(--linea); padding-top: 6px; }
+.guia-meta dt { font-size: 12px; color: var(--tenue); }
+.guia-meta dd { margin: 2px 0 0; font-weight: 600; }
+.guia-captura { margin: 0; border: 1px solid var(--linea); border-radius: var(--radio-m); overflow: hidden; background: var(--panel-2); }
+.guia-captura img { display: block; width: 100%; height: auto; }
+.guia-pasos { margin: 0; padding-left: 0; list-style: none; counter-reset: paso; display: grid; gap: 10px; max-width: 78ch; }
+.guia-pasos li { counter-increment: paso; display: grid; grid-template-columns: 28px 1fr; gap: 10px; line-height: 1.5; }
+.guia-pasos li::before {
+  content: counter(paso); display: grid; place-items: center; width: 24px; height: 24px; margin-top: 1px;
+  border-radius: 50%; border: 1.5px solid var(--acento); color: var(--azul-texto); font-size: 12px; font-weight: 700;
+}
+.guia-ley {
+  display: grid; grid-template-columns: 26px 1fr; gap: 12px; padding: 14px 16px; max-width: 78ch;
+  border-radius: var(--radio-m); background: var(--resalte); border-left: 4px solid var(--acento);
+}
+.guia-ley svg { width: 24px; height: 24px; fill: none; stroke: var(--azul-texto); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.guia-ley strong { display: block; margin-bottom: 2px; }
+.guia-ley p { margin: 0; line-height: 1.5; }
+.guia-consejo { margin: 0; max-width: 78ch; color: var(--tenue); line-height: 1.5; }
+.guia-consejo strong { color: var(--texto); }
+.guia-practicar { margin: 0; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; }
+.guia-practicar a { color: var(--azul-texto); font-weight: 700; }
+.guia-url { font-size: 12px; color: var(--tenue); }
+
+/* Página de Ayuda del panel ------------------------------------------------------------------------------- */
+.guia-panel { max-width: 1180px; }
+.guia-panel .pagina-cabeza h1 { margin: 0; font-size: 30px; font-weight: 750; }
+.guia-cuerpo { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 32px; align-items: start; }
+.guia-indice { position: sticky; top: 0; display: grid; gap: 16px; max-height: calc(100vh - 40px); overflow: auto; padding-right: 4px; }
+.guia-indice-parte h3 { margin: 0 0 6px; font-size: 13px; color: var(--tenue); font-weight: 600; }
+.guia-indice-parte ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.guia-indice-parte a { display: block; padding: 5px 8px; border-radius: var(--radio-s); color: var(--texto); text-decoration: none; }
+.guia-indice-parte a:hover { background: var(--fila-hover); }
+.guia-indice-parte a:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.guia-capitulos { display: grid; gap: 48px; min-width: 0; }
+.guia-parte { display: grid; gap: 28px; }
+.guia-parte > .tenue { margin: -22px 0 0; }
+.guia-parte-titulo { margin: 0; font-size: 15px; font-weight: 700; color: var(--azul-texto); padding-bottom: 8px; border-bottom: 2px solid var(--acento); }
+.guia-panel .guia-cap { padding-bottom: 36px; border-bottom: 1px solid var(--linea); }
+
+@media screen and (max-width: 860px) {
+  .guia-cuerpo { grid-template-columns: 1fr; }
+  .guia-indice { position: static; max-height: none; }
+  .guia-meta { grid-template-columns: 1fr; }
+  .guia-cap h2 { font-size: 22px; }
+}
+
+/* La guía en papel (A4) ------------------------------------------------------------------------------------- */
+.guia-papel {
+  /* Siempre clara, aunque el panel esté en modo sala. */
+  --texto: #16213b; --tenue: #5a6680; --linea: #dce2ec; --panel-2: #eef1f7; --resalte: #edf2ff; --azul-texto: #1846c9;
+  background: #fff; font-size: 10.5pt;
+}
+.guia-hoja { padding: 0; break-before: page; }
+.guia-papel .guia-cap { gap: 9px; }
+.guia-papel .guia-ley { padding: 10px 14px; }
+.guia-papel .guia-pasos li, .guia-papel .guia-seccion p, .guia-papel .guia-papel-campana p { line-height: 1.42; }
+.guia-papel .guia-cap h2 { font-size: 22pt; }
+.guia-papel .guia-promesa { font-size: 12.5pt; }
+.guia-papel .guia-captura img { max-height: 88mm; object-fit: cover; object-position: top; }
+.guia-papel .guia-pasos { gap: 7px; }
+.guia-lead { font-size: 12.5pt; line-height: 1.5; color: var(--tenue); max-width: 70ch; }
+
+/* Portada: la sala de situación. El mapa del Caquetá sangra por la derecha; el título manda. */
+.guia-portada {
+  position: relative; height: 296mm; margin: 0; overflow: hidden;
+  background: #141922; color: #e8ecf3; break-after: page;
+}
+.guia-portada-mapa { position: absolute; right: -70mm; top: 34mm; width: 250mm; opacity: 0.9; border-radius: 5mm; box-shadow: 0 20mm 40mm rgba(0, 0, 0, 0.45); }
+.guia-portada-marca { position: absolute; left: 18mm; top: 18mm; display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 16pt; }
+.guia-portada-marca svg { color: #1f5bff; width: 34px; height: 34px; }
+.guia-portada-texto {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 24mm 18mm 22mm;
+  background: linear-gradient(to top, #141922 62%, rgba(20, 25, 34, 0));
+}
+.guia-portada h1 { margin: 0; font-size: 58pt; line-height: 0.95; font-weight: 800; color: #fff; --guia-ancho: 125; font-stretch: 125%; }
+.guia-portada-sub { margin: 10px 0 0; font-size: 18pt; color: #a9c1ff; }
+.guia-portada-pie { margin: 18mm 0 0; font-size: 10pt; color: #8f9aae; }
+
+.guia-indice-papel h2 { margin: 0 0 4px; font-size: 26pt; font-weight: 750; }
+.guia-indice-bloque { margin-top: 14px; }
+.guia-indice-bloque h3 { margin: 0; font-size: 13pt; color: var(--azul-texto); }
+.guia-indice-bloque > .tenue { margin: 2px 0 4px; }
+.guia-indice-bloque ol { margin: 0; padding-left: 22px; display: grid; gap: 2px; }
+.guia-indice-bloque a { color: var(--texto); text-decoration: none; }
+.guia-nota-demo { margin-top: 16px; }
+
+.guia-separador { break-before: page; height: 250mm; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 20mm; border-left: 6px solid #1f5bff; padding-left: 12mm; }
+.guia-separador-num { margin: 0; font-size: 14pt; color: var(--azul-texto); font-weight: 700; }
+.guia-separador h2 { margin: 6px 0 8px; font-size: 44pt; line-height: 1; font-weight: 800; }
+.guia-separador p:last-child { margin: 0; font-size: 14pt; color: var(--tenue); max-width: 40ch; }
+.guia-cierre h2 { font-size: 24pt; margin: 0 0 14px; }
+
+@media print {
+  html, body, #root { height: auto !important; overflow: visible !important; background: #fff !important; }
+  .guia-practicar a { text-decoration: none; }
+}
+@page { size: A4; margin: 18mm 16mm 16mm; }
+/* La portada va a sangre: sin márgenes ni pie de página. */
+@page :first { margin: 0; }
+
+/* Profundidad: papel en la campaña, secciones, tablas y recorridos ------------------------------------------- */
+.guia-papel-campana { max-width: 78ch; padding: 2px 0 2px 16px; border-left: 3px solid var(--linea); }
+.guia-papel-campana strong { display: block; font-size: 13px; color: var(--azul-texto); margin-bottom: 2px; }
+.guia-papel-campana p { margin: 0; line-height: 1.55; }
+.guia-subtitulo, .guia-seccion h3 { margin: 4px 0 0; font-size: 16px; font-weight: 700; }
+.guia-seccion { display: grid; gap: 8px; max-width: 86ch; }
+.guia-seccion p { margin: 0; line-height: 1.55; }
+.guia-seccion ul { margin: 0; padding-left: 20px; display: grid; gap: 5px; line-height: 1.5; }
+.guia-tabla-marco { overflow-x: auto; border: 1px solid var(--linea); border-radius: var(--radio-m); }
+.guia-tabla { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.45; }
+.guia-tabla th, .guia-tabla td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--fila-linea, var(--linea)); }
+.guia-tabla thead th { background: var(--panel-2); font-weight: 700; color: var(--tenue); font-size: 12px; }
+.guia-tabla tbody th { font-weight: 700; white-space: nowrap; }
+.guia-tabla tr:last-child th, .guia-tabla tr:last-child td { border-bottom: 0; }
+
+.guia-flujo { margin: 0; padding: 16px; border-radius: var(--radio-l); background: var(--panel-2); }
+.guia-flujo figcaption { font-weight: 700; margin-bottom: 12px; }
+.guia-flujo ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px; counter-reset: flujo; }
+.guia-flujo li { position: relative; counter-increment: flujo; display: grid; gap: 4px; align-content: start; padding: 12px; border-radius: var(--radio-m); background: var(--panel); border: 1px solid var(--linea); }
+.guia-flujo li::before { content: counter(flujo); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--acento); color: #fff; font-size: 11px; font-weight: 700; }
+.guia-flujo li:not(:last-child)::after { content: "→"; position: absolute; right: -18px; top: 50%; transform: translateY(-50%); color: var(--azul-texto); font-weight: 700; }
+.guia-flujo strong { font-size: 13px; line-height: 1.25; }
+.guia-flujo span { font-size: 12px; color: var(--tenue); line-height: 1.35; }
+.guia-flujo-vuelta { margin: 12px 0 0; font-size: 13px; color: var(--azul-texto); font-weight: 600; }
+.guia-flujo-vuelta::before { content: "↺ "; }
+
+@media screen and (max-width: 860px) {
+  .guia-flujo ol { grid-template-columns: 1fr; gap: 14px; }
+  .guia-flujo li:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -15px; transform: translateX(-50%); }
+}
+.guia-papel .guia-tabla { font-size: 9pt; }
+.guia-papel .guia-flujo li { padding: 8px; }
+.guia-papel .guia-seccion, .guia-papel .guia-tabla-marco, .guia-papel .guia-flujo, .guia-papel .guia-ley,
+.guia-papel .guia-consejo, .guia-papel .guia-papel-campana, .guia-papel .guia-pasos li { break-inside: avoid; }
+.guia-papel .guia-subtitulo, .guia-papel .guia-seccion h3 { break-after: avoid; }
+.guia-papel .guia-tabla-marco { overflow: visible; }

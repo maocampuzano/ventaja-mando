@@ -9,7 +9,9 @@ La guía enseña a usar Comando por rol, con pantallas reales de la demostració
 | `apps/web/src/ayuda/guia.ts` | El contenido: partes y capítulos, cada uno con su promesa, ruta en el menú, pasos, «Lo que dice la ley» y consejo. Es la única fuente: de aquí salen la página de Ayuda del panel, el PDF y, después, los guiones de los videos. |
 | `apps/web/guia/pantallas.ts` | Qué pantalla se fotografía, con qué rol de la demo y en qué vista. |
 | `apps/web/guia/capturas.spec.ts` | El programa que recorre la demo y guarda las capturas. |
-| `docs/guia/capturas/` | Las capturas (PNG a doble resolución). |
+| `apps/web/guia/pdf.spec.ts` | Arma el PDF de la guía a partir de la página `?guia=imprimir` del panel. |
+| `apps/web/src/ayuda/PaginaGuia.tsx` y `guia.css` | La pantalla **Ayuda** del panel (índice, búsqueda, «Practicar en la demo», descarga del PDF) y la versión para imprimir (portada, índice con enlaces, partes y capítulos). |
+| `apps/web/public/guia/` | Las capturas (JPEG a doble resolución) y el PDF de la guía. El panel las sirve en su página de Ayuda. |
 
 ## Cómo actualizar las capturas
 
@@ -20,6 +22,14 @@ npm run guia:capturas -w apps/web
 ```
 
 Con `MAPTILER_KEY` en el `.env`, el mapa sale con el mapa real; sin ella, con el de demostración. Para ver el texto de cada pantalla mientras se escribe la guía, agregue `GUIA_TEXTOS=<carpeta>` antes del comando.
+
+Después de las capturas, o si cambió un texto de `guia.ts`, se vuelve a armar el PDF:
+
+```bash
+npm run guia:pdf -w apps/web
+```
+
+El PDF queda en `apps/web/public/guia/comando-guia-candidato-y-gerencia.pdf` y el panel lo ofrece en Ayuda → «Descargar la guía en PDF».
 
 La prueba `apps/web/src/ayuda/guia.test.ts` falla si un capítulo apunta a una pantalla sin captura o si su enlace a la demo no coincide.
 
@@ -32,8 +42,8 @@ La prueba `apps/web/src/ayuda/guia.test.ts` falla si un capítulo apunta a una p
 
 ## Fases
 
-1. Contenido de la guía del candidato y la gerencia, y capturas automáticas. *(esta fase)*
-2. PDF con índice navegable y página de Ayuda dentro del panel.
+1. Contenido de la guía del candidato y la gerencia, y capturas automáticas. *(hecha)*
+2. PDF con índice navegable y página de Ayuda dentro del panel. *(hecha)*
 3. Guías cortas del líder y del testigo, y tarjeta imprimible para el día E.
 4. Botón «?» en cada pantalla y recorrido guiado la primera vez.
 5. Videos: completo y clips cortos por capítulo, con voz generada con IA en tono comercial. Por ahora no se publican en YouTube (decisión de Mauricio del 11/12/2026).

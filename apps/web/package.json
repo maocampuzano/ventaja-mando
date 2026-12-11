@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "test:e2e": "playwright test",
     "test": "vitest run",
-    "guia:capturas": "playwright test -c playwright.guia.config.ts"
+    "guia:capturas": "playwright test -c playwright.guia.config.ts capturas",
+    "guia:pdf": "playwright test -c playwright.guia.config.ts pdf"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",

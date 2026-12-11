@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { PANTALLAS } from "../../guia/pantallas";
 import { CAPITULOS, PARTES } from "./guia";
 
-const capturas = (id: string) => fileURLToPath(new URL(`../../../../docs/guia/capturas/${id}.png`, import.meta.url));
+const capturas = (id: string) => fileURLToPath(new URL(`../../public/guia/${id}.jpg`, import.meta.url));
 
 describe("guía de uso", () => {
   it("cada capítulo tiene id único, una parte que existe y al menos dos pasos", () => {
@@ -16,15 +16,28 @@ describe("guía de uso", () => {
     }
   });
 
-  it("cada capítulo tiene su pantalla en el programa de capturas y su imagen guardada", () => {
-    for (const c of CAPITULOS) {
+  it("cada capítulo con pantalla la tiene en el programa de capturas y su imagen guardada", () => {
+    for (const c of CAPITULOS.filter((x) => x.pantalla)) {
       expect(PANTALLAS.some((p) => p.id === c.pantalla), c.id).toBe(true);
-      expect(existsSync(capturas(c.pantalla)), `falta docs/guia/capturas/${c.pantalla}.png`).toBe(true);
+      expect(existsSync(capturas(c.pantalla!)), `falta apps/web/public/guia/${c.pantalla}.jpg`).toBe(true);
     }
   });
 
+  it("los capítulos de los módulos explican su papel en la campaña; los de conceptos traen profundidad", () => {
+    for (const c of CAPITULOS.filter((x) => x.pantalla && x.parte !== "empezar" && x.parte !== "administrar")) {
+      expect(c.papel, `${c.id} no explica su papel en la campaña`).toBeTruthy();
+    }
+    for (const c of CAPITULOS.filter((x) => x.parte === "conocer")) {
+      expect(c.secciones?.length ?? 0, `${c.id} sin secciones`).toBeGreaterThan(0);
+    }
+  });
+
+  it("la guía no usa la palabra «inflar» (decisión de Mauricio del 11/12/2026)", () => {
+    expect(JSON.stringify(CAPITULOS).toLowerCase()).not.toMatch(/infla/);
+  });
+
   it("el enlace «Practicar en la demo» lleva al mismo rol y pantalla que la captura", () => {
-    for (const c of CAPITULOS.filter((x) => x.practicar)) {
+    for (const c of CAPITULOS.filter((x) => x.practicar && x.pantalla)) {
       const p = PANTALLAS.find((x) => x.id === c.pantalla)!;
       expect(c.practicar, c.id).toBe(`#${p.rol}-${p.vista}`);
     }
