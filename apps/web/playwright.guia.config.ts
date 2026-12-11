@@ -15,6 +15,8 @@ export default defineConfig({
     timezoneId: "America/Bogota",
     viewport: { width: 1440, height: 900 },
     deviceScaleFactor: 2,
+    // Sin el recorrido de bienvenida: las capturas muestran la pantalla tal cual.
+    storageState: { cookies: [], origins: [{ origin: "http://localhost:5176", localStorage: [{ name: "comando-recorrido", value: "todos" }] }] },
     launchOptions: process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {},
   },
   projects: [{ name: "capturas", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 } }],

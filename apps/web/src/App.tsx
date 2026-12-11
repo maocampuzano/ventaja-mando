@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { nombreRol, type RolCampana } from "@ventaja/nucleo";
 import { Icono, Logo } from "./comunes";
 import { diasParaEleccion } from "./indicadores";
@@ -10,6 +10,8 @@ import type { Sesion } from "./datos/tipos";
 import { AceptarInvitacion } from "./AceptarInvitacion";
 import { Ayuda, GuiaImprimible, TarjetaTestigo } from "./ayuda/PaginaGuia";
 import { guiaDeLaDireccion } from "./ayuda/guias";
+import { BotonAyuda, PanelAyuda, Recorrido } from "./ayuda/AyudaEnPantalla";
+import { CAPITULO_DE_VISTA, marcarRecorrido, pasosDelRecorrido, recorridoVisto } from "./ayuda/recorrido";
 import { Equipo } from "./Equipo";
 import { Formularios } from "./Formularios";
 import { Importar } from "./Importar";
@@ -157,7 +159,17 @@ function Panel({ sesion, alSalir }: { sesion: Sesion; alSalir: () => void }) {
     return () => window.removeEventListener("hashchange", f);
   });
 
+  // Ayuda en pantalla: el capítulo de la vista actual en un panel lateral, y el recorrido de la primera vez.
+  const [ayudaAbierta, setAyudaAbierta] = useState(false);
+  const [capituloGuia, setCapituloGuia] = useState<string | undefined>();
+  const conRecorrido = vistas.includes("ayuda");
+  const [recorrido, setRecorrido] = useState(() => conRecorrido && !recorridoVisto(sesion.usuarioId));
+  const terminarRecorrido = useCallback(() => { marcarRecorrido(sesion.usuarioId); setRecorrido(false); }, [sesion.usuarioId]);
+  const cerrarAyuda = useCallback(() => setAyudaAbierta(false), []);
+
   const ir = (v: Vista) => {
+    setAyudaAbierta(false);
+    if (v !== "ayuda") setCapituloGuia(undefined);
     setVista(v);
     try { history.replaceState(null, "", `#${v}`); } catch { /* la página publicada no muestra la dirección */ }
   };
@@ -168,6 +180,7 @@ function Panel({ sesion, alSalir }: { sesion: Sesion; alSalir: () => void }) {
     setAprobadas((a) => (a.some((x) => x.id === t.id) ? a : [...a, t]));
   };
 
+  const botonAyuda = CAPITULO_DE_VISTA[vista] && <BotonAyuda abierto={ayudaAbierta} alAbrir={() => setAyudaAbierta(true)} />;
   const usuario = (
     <span className="chip">
       <span><strong>{sesion.nombre}</strong> <span className="tenue">{nombreRol[sesion.rol]}</span></span>
@@ -209,6 +222,7 @@ function Panel({ sesion, alSalir }: { sesion: Sesion; alSalir: () => void }) {
       <span className="chip solo-escritorio"><strong>{datos.campana.candidato}</strong><span className="tenue">{datos.campana.cargo}</span></span>
       <span className="chip"><span className="cuenta">{diasParaEleccion(datos.campana.eleccion)}</span><span className="tenue">días para la elección</span></span>
       <span className="espacio" />
+      {botonAyuda}
       {aprobadas.length > 0 && (
         <span className="chip"><span className="punto" style={{ background: "var(--verde)" }} />{aprobadas.length} {aprobadas.length === 1 ? "tarea aprobada" : "tareas aprobadas"} hoy</span>
       )}
@@ -222,15 +236,15 @@ function Panel({ sesion, alSalir }: { sesion: Sesion; alSalir: () => void }) {
         <div className="marca" aria-hidden="true">
           <Logo />
         </div>
-        <nav className="riel-nav" aria-label="Secciones">
+        <nav className="riel-nav" aria-label="Secciones" data-recorrido="secciones">
         {menu.map((s) => (
-          <button key={s.id} className={`riel-btn${s.abajo ? " riel-abajo" : ""}`} aria-current={s === seccion ? "page" : undefined} onClick={() => ir(s.vistas[0])}>
+          <button key={s.id} data-recorrido={`seccion-${s.id}`} className={`riel-btn${s.abajo ? " riel-abajo" : ""}`} aria-current={s === seccion ? "page" : undefined} onClick={() => ir(s.vistas[0])}>
             <Icono n={s.icono} />
             {s.nombre}
           </button>
         ))}
         </nav>
-        <button className="riel-btn riel-tema" aria-pressed={sala} onClick={cambiarTema}
+        <button className="riel-btn riel-tema" data-recorrido="tema" aria-pressed={sala} onClick={cambiarTema}
           title={sala ? "Volver al tema claro" : "Poner todo el panel en oscuro, para la sala de la campaña o un televisor"}>
           <Icono n={sala ? "claro" : "sala"} />
           {sala ? "Modo claro" : "Modo sala"}
@@ -240,7 +254,7 @@ function Panel({ sesion, alSalir }: { sesion: Sesion; alSalir: () => void }) {
         {contenido ?? (
           <AtrapaErrores sesion={sesion} vista={vista}>
           <ContextoTablero.Provider value={datos}>
-            {vista !== "mando" && <div className="cabecera-flotante">{pestanas || <span />}{usuario}</div>}
+            {vista !== "mando" && <div className="cabecera-flotante">{pestanas || <span />}<span className="cabecera-derecha">{botonAyuda}{usuario}</span></div>}
             {vista === "hoy" && <Hoy aprobadas={aprobadas} ir={(v) => ir(v as Vista)} />}
             {vista === "mando" && <Mando barra={barraMando} aprobadas={aprobadas.map((t) => t.id)} alAprobar={aprobar} />}
             {vista === "resumen" && <Resumen aprobadas={aprobadas} />}
@@ -257,13 +271,20 @@ function Panel({ sesion, alSalir }: { sesion: Sesion; alSalir: () => void }) {
             {vista === "diae" && <DiaE />}
             {vista === "datos" && <Datos />}
             {vista === "ajustes" && <Ajustes sala={sala} cambiarTema={cambiarTema} ir={(v) => ir(v as Vista)} />}
-            {vista === "ayuda" && <Ayuda />}
+            {vista === "ayuda" && <Ayuda capitulo={capituloGuia} alRepetirRecorrido={() => { ir(vistas[0]); setRecorrido(true); }} />}
             {vista === "bandeja" && <BandejaLider />}
             {vista === "mimesa" && <MiMesa />}
           </ContextoTablero.Provider>
           </AtrapaErrores>
         )}
       </main>
+      {ayudaAbierta && CAPITULO_DE_VISTA[vista] && (
+        <PanelAyuda vista={vista} sala={enSala} alCerrar={cerrarAyuda}
+          alVerGuia={vistas.includes("ayuda") ? (c) => { ir("ayuda"); setCapituloGuia(c); } : undefined} />
+      )}
+      {recorrido && datos && !contenido && (
+        <Recorrido sala={enSala} pasos={pasosDelRecorrido(sesion.rol, sesion.nombre, nombreRol[sesion.rol], menu.map((s) => s.nombre))} alTerminar={terminarRecorrido} />
+      )}
     </div>
   );
 }
