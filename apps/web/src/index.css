@@ -258,11 +258,38 @@ tr[aria-selected="true"] td { background: var(--fila-sel); }
 .pasos { display: flex; gap: 6px; }
 .paso { flex: 1; height: 4px; border-radius: 2px; background: var(--panel-2); }
 .paso.hecho { background: var(--acento); }
-.planilla-foto {
-  border-radius: var(--radio-m); background: repeating-linear-gradient(0deg, #ece7da 0 25px, #cfc7b3 25px 26px); color: #23304a;
-  padding: 10px 12px; font-family: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive; font-size: 12.5px; line-height: 26px;
-  transform: rotate(-1.2deg); position: relative; overflow: hidden;
+/* La planilla impresa vista por la cámara del líder: el papel es papel en los dos temas, por eso lleva colores fijos. */
+.visor { position: relative; padding: 16px 12px 30px; border-radius: var(--radio-m); background: radial-gradient(ellipse at 50% 40%, #3a3f4a 0%, #1a1d24 75%); overflow: hidden; }
+.visor-esquina { position: absolute; width: 18px; height: 18px; border: 2.5px solid #fff; opacity: 0.85; }
+.visor-esquina:nth-child(1) { top: 7px; left: 7px; border-right: 0; border-bottom: 0; border-top-left-radius: 6px; }
+.visor-esquina:nth-child(2) { top: 7px; right: 7px; border-left: 0; border-bottom: 0; border-top-right-radius: 6px; }
+.visor-esquina:nth-child(3) { bottom: 7px; left: 7px; border-right: 0; border-top: 0; border-bottom-left-radius: 6px; }
+.visor-esquina:nth-child(4) { bottom: 7px; right: 7px; border-left: 0; border-top: 0; border-bottom-right-radius: 6px; }
+.visor-estado {
+  position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px;
+  padding: 2px 9px; border-radius: 999px; background: rgba(10, 14, 22, 0.78); color: #fff; font-size: 10.5px; font-weight: 600; white-space: nowrap;
 }
+.punto-vivo { width: 6px; height: 6px; border-radius: 50%; background: #2eb872; box-shadow: 0 0 0 3px rgba(46, 184, 114, 0.25); }
+.hoja {
+  position: relative; transform: rotate(-1.6deg); padding: 10px 10px 8px; border-radius: 2px; color: #1b2335;
+  background: linear-gradient(170deg, #fbfaf6 0%, #f2efe6 60%, #e9e5da 100%);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+}
+.hoja-cabeza { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; padding-bottom: 6px; border-bottom: 1.5px solid #1b2335; }
+.hoja-marca { display: flex; align-items: center; gap: 4px; font-size: 8.5px; font-weight: 700; color: #1f5bff; }
+.hoja-titulo { margin-top: 2px; font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; font-stretch: 112%; font-variation-settings: "wdth" 112; }
+.hoja-dato { margin-top: 1px; font-size: 8.5px; color: #4a5468; }
+.planilla-qr { width: 40px; height: 40px; flex-shrink: 0; }
+.hoja-tabla { display: grid; grid-template-columns: 12px 1fr auto 34px; column-gap: 6px; margin-top: 5px; }
+.hoja-col { font-size: 7.5px; font-weight: 700; color: #4a5468; padding-bottom: 2px; border-bottom: 1px solid #b9b3a4; }
+.hoja-fila { display: contents; }
+.hoja-fila > * { border-bottom: 1px solid #d3cdbf; height: 25px; display: flex; align-items: center; min-width: 0; }
+.hoja-num { font-size: 8px; color: #6b7386; }
+.mano { font-family: "Caveat", "Bradley Hand", "Segoe Print", cursive; font-size: 15px; font-weight: 500; color: #1d3f8f; white-space: nowrap; overflow: hidden; }
+.firma { width: 34px; height: 18px; fill: none; stroke: #1d3f8f; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.hoja-pie { margin: 6px 0 0; font-size: 6.8px; line-height: 1.35; color: #4a5468; }
+.visor-leyendo .hoja-fila > * { animation: fila-leida 1.9s ease-out both; animation-delay: inherit; }
+@keyframes fila-leida { 0%, 40% { background: transparent; } 55% { background: rgba(31, 91, 255, 0.16); } 100% { background: transparent; } }
 .escaneo { position: absolute; left: 0; right: 0; height: 3px; background: var(--acento); box-shadow: 0 0 18px var(--acento); animation: barrido 1.6s ease-in-out infinite; }
 @keyframes barrido { 0% { top: 6%; } 50% { top: 92%; } 100% { top: 6%; } }
 .fila-ocr { border: 1px solid var(--linea); border-radius: var(--radio-m); padding: 10px; display: grid; gap: 3px; background: var(--panel); font-size: 13px; }
@@ -333,6 +360,7 @@ button.mesa[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--texto); }
 }
 @media (prefers-reduced-motion: reduce) {
   .escaneo { animation: none; top: 50%; }
+  .visor-leyendo .hoja-fila > * { animation: none; }
   * { transition: none !important; scroll-behavior: auto !important; }
 }
 
