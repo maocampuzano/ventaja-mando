@@ -3,6 +3,11 @@
 // Los textos son propios de Comando (regla 9: nada copiado de otros productos) y las pantallas son de la demostración,
 // con datos ficticios.
 
+/** La demostración publicada: ahí se practica sin tocar datos reales. */
+export const URL_DEMO = (import.meta.env.VITE_URL_DEMO as string | undefined) || "https://demo.ventaja-mando-prueba.pages.dev";
+/** El PDF de la guía, servido por el panel (lo genera `npm run guia:pdf`). */
+export const ARCHIVO_PDF = "guia/comando-guia-candidato-y-gerencia.pdf";
+
 export type Parte = { id: string; titulo: string; entrada: string };
 
 export type Paso = { titulo: string; texto: string };
@@ -17,7 +22,7 @@ export type Capitulo = {
   roles: string;
   /** Dónde está en el menú. */
   ruta: string;
-  /** Captura en docs/guia/capturas/<pantalla>.png (apps/web/guia/pantallas.ts). */
+  /** Captura en apps/web/public/guia/<pantalla>.jpg (apps/web/guia/pantallas.ts). */
   pantalla: string;
   /** Enlace a la misma pantalla en la demostración: #rol-vista. */
   practicar: string;

@@ -8,6 +8,7 @@ import { sesionDemoPorRol } from "./datos/demo";
 import { armarTablero } from "./datos/tablero";
 import type { Sesion } from "./datos/tipos";
 import { AceptarInvitacion } from "./AceptarInvitacion";
+import { Ayuda, GuiaImprimible } from "./ayuda/PaginaGuia";
 import { Equipo } from "./Equipo";
 import { Formularios } from "./Formularios";
 import { Importar } from "./Importar";
@@ -28,14 +29,14 @@ import { BandejaLider, MiMesa, Planillas, Resumen } from "./Pantallas";
 import { DiaE } from "./DiaE";
 import type { Tarea } from "./Asesor";
 
-type Vista = "hoy" | "resumen" | "mando" | "lideres" | "equipo" | "importar" | "formularios" | "planillas" | "reuniones" | "mensajes" | "llamadas" | "llamar" | "finanzas" | "diae" | "datos" | "ajustes" | "bandeja" | "mimesa";
+type Vista = "hoy" | "resumen" | "mando" | "lideres" | "equipo" | "importar" | "formularios" | "planillas" | "reuniones" | "mensajes" | "llamadas" | "llamar" | "finanzas" | "diae" | "datos" | "ajustes" | "bandeja" | "mimesa" | "ayuda";
 
 // Cada rol entra a su propio espacio (CLAUDE.md, «Diseño»): no hay un menú único con todo.
 const vistasPorRol: Record<RolCampana, Vista[]> = {
-  administrador: ["hoy", "mando", "lideres", "equipo", "importar", "formularios", "planillas", "reuniones", "mensajes", "llamadas", "finanzas", "diae", "datos", "ajustes"],
-  gerente: ["hoy", "mando", "lideres", "equipo", "importar", "formularios", "planillas", "reuniones", "mensajes", "llamadas", "finanzas", "diae", "datos", "ajustes"],
-  candidato: ["resumen", "mando", "reuniones", "mensajes", "finanzas", "diae"],
-  coordinador: ["hoy", "mando", "lideres", "importar", "planillas", "reuniones", "diae"],
+  administrador: ["hoy", "mando", "lideres", "equipo", "importar", "formularios", "planillas", "reuniones", "mensajes", "llamadas", "finanzas", "diae", "datos", "ajustes", "ayuda"],
+  gerente: ["hoy", "mando", "lideres", "equipo", "importar", "formularios", "planillas", "reuniones", "mensajes", "llamadas", "finanzas", "diae", "datos", "ajustes", "ayuda"],
+  candidato: ["resumen", "mando", "reuniones", "mensajes", "finanzas", "diae", "ayuda"],
+  coordinador: ["hoy", "mando", "lideres", "importar", "planillas", "reuniones", "diae", "ayuda"],
   lider: ["bandeja"],
   testigo: ["mimesa"],
   operador: ["llamar"],
@@ -47,7 +48,7 @@ const nombreVista: Record<Vista, string> = {
   hoy: "Hoy", resumen: "Hoy", mando: "Mapa y asesor",
   lideres: "Líderes", equipo: "Equipo", importar: "Importar", formularios: "Formularios", planillas: "Planillas", reuniones: "Reuniones",
   mensajes: "Mensajes", llamadas: "Llamadas", llamar: "Llamar", finanzas: "Cuentas", diae: "Día E", datos: "Cumplimiento", ajustes: "Ajustes",
-  bandeja: "Celular", mimesa: "Mi mesa",
+  bandeja: "Celular", mimesa: "Mi mesa", ayuda: "Ayuda",
 };
 
 // El menú va por lo que la persona quiere hacer, no por cómo está construido el sistema. Cada sección agrupa
@@ -64,6 +65,7 @@ const secciones: Seccion[] = [
   { id: "mimesa", nombre: "Mi mesa", icono: "movil", vistas: ["mimesa"] },
   { id: "cumplimiento", nombre: "Cumplimiento", icono: "datos", vistas: ["datos"], abajo: true },
   { id: "ajustes", nombre: "Ajustes", icono: "ajustes", vistas: ["ajustes"], abajo: true },
+  { id: "ayuda", nombre: "Ayuda", icono: "ayuda", vistas: ["ayuda"], abajo: true },
 ];
 
 // Enlaces directos con un token simple: #lideres, o #gerente-lideres en la página publicada del modo demo.
@@ -89,6 +91,8 @@ export default function App() {
   // El enlace de baja de un SMS o correo funciona sin sesión y antes que todo lo demás.
   const baja = /^#(?:b|baja)\/(.+)$/.exec(location.hash);
   if (baja) return <Baja fuente={fuente} token={decodeURIComponent(baja[1])} />;
+  // La guía de uso lista para imprimir a PDF (npm run guia:pdf). No muestra datos: no necesita sesión.
+  if (new URLSearchParams(location.search).get("guia") === "imprimir") return <GuiaImprimible />;
   if (sesion === undefined) return <main className="ingreso"><p className="tenue">Cargando…</p></main>;
   // Con una invitación en el enlace se muestra la invitación aunque ya haya una sesión abierta (por ejemplo, alguien
   // de otra campaña): AceptarInvitacion cierra la sesión si el correo no coincide.
@@ -250,6 +254,7 @@ function Panel({ sesion, alSalir }: { sesion: Sesion; alSalir: () => void }) {
             {vista === "diae" && <DiaE />}
             {vista === "datos" && <Datos />}
             {vista === "ajustes" && <Ajustes sala={sala} cambiarTema={cambiarTema} ir={(v) => ir(v as Vista)} />}
+            {vista === "ayuda" && <Ayuda />}
             {vista === "bandeja" && <BandejaLider />}
             {vista === "mimesa" && <MiMesa />}
           </ContextoTablero.Provider>

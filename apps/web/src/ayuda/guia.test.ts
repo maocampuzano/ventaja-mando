@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { PANTALLAS } from "../../guia/pantallas";
 import { CAPITULOS, PARTES } from "./guia";
 
-const capturas = (id: string) => fileURLToPath(new URL(`../../../../docs/guia/capturas/${id}.png`, import.meta.url));
+const capturas = (id: string) => fileURLToPath(new URL(`../../public/guia/${id}.jpg`, import.meta.url));
 
 describe("guía de uso", () => {
   it("cada capítulo tiene id único, una parte que existe y al menos dos pasos", () => {
@@ -19,7 +19,7 @@ describe("guía de uso", () => {
   it("cada capítulo tiene su pantalla en el programa de capturas y su imagen guardada", () => {
     for (const c of CAPITULOS) {
       expect(PANTALLAS.some((p) => p.id === c.pantalla), c.id).toBe(true);
-      expect(existsSync(capturas(c.pantalla)), `falta docs/guia/capturas/${c.pantalla}.png`).toBe(true);
+      expect(existsSync(capturas(c.pantalla)), `falta apps/web/public/guia/${c.pantalla}.jpg`).toBe(true);
     }
   });
 

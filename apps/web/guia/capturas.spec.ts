@@ -4,9 +4,10 @@ import { fileURLToPath } from "node:url";
 import { test } from "@playwright/test";
 import { PANTALLAS } from "./pantallas";
 
-// Guarda una captura por pantalla en docs/guia/capturas/. Con GUIA_TEXTOS=<carpeta> guarda además el texto visible de
+// Guarda una captura por pantalla en apps/web/public/guia/ (JPEG a doble resolución): de ahí las toman la página de
+// Ayuda del panel, el PDF de la guía y los videos. Con GUIA_TEXTOS=<carpeta> guarda además el texto visible de
 // cada pantalla, para escribir los pasos de la guía a partir de lo que de verdad dice la pantalla.
-const CAPTURAS = fileURLToPath(new URL("../../../docs/guia/capturas", import.meta.url));
+const CAPTURAS = fileURLToPath(new URL("../public/guia", import.meta.url));
 mkdirSync(CAPTURAS, { recursive: true });
 const TEXTOS = process.env.GUIA_TEXTOS;
 if (TEXTOS) mkdirSync(TEXTOS, { recursive: true });
@@ -22,7 +23,7 @@ for (const p of PANTALLAS) {
     await page.waitForLoadState("networkidle");
     // El mapa real tarda en dibujar sus teselas; las demás pantallas ya están.
     await page.waitForTimeout(p.vista === "mando" ? 4000 : 800);
-    await page.screenshot({ path: join(CAPTURAS, `${p.id}.png`) });
+    await page.screenshot({ path: join(CAPTURAS, `${p.id}.jpg`), type: "jpeg", quality: 82 });
     if (TEXTOS) writeFileSync(join(TEXTOS, `${p.id}.txt`), await page.locator("body").innerText());
   });
 }

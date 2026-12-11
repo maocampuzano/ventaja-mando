@@ -1,7 +1,7 @@
 // Pantallas que fotografía la guía de uso: con qué rol de la demostración se entra y a qué vista se va. La dirección
 // usa el enlace directo de la demo (#rol-vista), el mismo que la guía ofrece como «Practicar en la demo».
 export type PantallaGuia = {
-  /** Nombre del archivo de la captura (docs/guia/capturas/<id>.png) y referencia desde los capítulos. */
+  /** Nombre del archivo de la captura (apps/web/public/guia/<id>.jpg) y referencia desde los capítulos. */
   id: string;
   rol: "gerente" | "candidato" | "coordinador" | "lider" | "testigo" | "operador";
   vista: string;
