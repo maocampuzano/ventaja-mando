@@ -5,14 +5,15 @@ export type PantallaGuia = {
   id: string;
   rol: "gerente" | "candidato" | "coordinador" | "lider" | "testigo" | "operador";
   vista: string;
-  /** Opcional: pasos extra antes de la foto (abrir un detalle, cambiar de pestaña). */
-  preparar?: string;
+  /** Opcional: la pregunta que se le hace al Asesor IA antes de la foto, para mostrarlo respondiendo. */
+  preguntaAsesor?: string;
 };
 
 export const PANTALLAS: PantallaGuia[] = [
   { id: "hoy", rol: "gerente", vista: "hoy" },
   { id: "resumen-candidata", rol: "candidato", vista: "resumen" },
   { id: "mapa", rol: "gerente", vista: "mando" },
+  { id: "asesor", rol: "gerente", vista: "mando", preguntaAsesor: "¿Dónde actúo esta semana?" },
   { id: "lideres", rol: "gerente", vista: "lideres" },
   { id: "equipo", rol: "gerente", vista: "equipo" },
   { id: "importar", rol: "gerente", vista: "importar" },

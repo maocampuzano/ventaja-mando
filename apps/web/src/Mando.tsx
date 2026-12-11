@@ -46,8 +46,8 @@ export function Mando({ barra, aprobadas, alAprobar }: { barra: ReactNode; aprob
       {barra}
 
       <section className="flota panel-kpi" aria-label="Calidad de la base">
-        <h2>La base, sin inflar</h2>
-        <p className="tenue" style={{ fontSize: 12.5, marginTop: 2 }}>Cada cifra dice cuánto de lo registrado es real.</p>
+        <h2>La base, verificada</h2>
+        <p className="tenue" style={{ fontSize: 12.5, marginTop: 2 }}>Cada cifra dice cuánto de lo registrado ya se comprobó.</p>
         <div className="embudo">
           <div className="embudo-fila"><span>Registrados</span><span className="cifra">{miles(totales.bruto)}</span><Barra valor={1} color="#3a465c" /></div>
           <div className="embudo-fila"><span>Validados</span><span className="cifra">{miles(totales.validados)}</span><Barra valor={totales.validados / totales.bruto} /></div>

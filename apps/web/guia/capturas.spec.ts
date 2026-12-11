@@ -21,6 +21,11 @@ for (const p of PANTALLAS) {
       await page.goto(`/#${p.rol}-${p.vista}`);
     }
     await page.waitForLoadState("networkidle");
+    if (p.preguntaAsesor) {
+      await page.getByRole("button", { name: p.preguntaAsesor }).click();
+      await page.getByRole("button", { name: "Aprobar tarea" }).first().waitFor();
+      await page.locator(".tarea-prop").first().scrollIntoViewIfNeeded();
+    }
     // El mapa real tarda en dibujar sus teselas; las demás pantallas ya están.
     await page.waitForTimeout(p.vista === "mando" ? 4000 : 800);
     await page.screenshot({ path: join(CAPTURAS, `${p.id}.jpg`), type: "jpeg", quality: 82 });

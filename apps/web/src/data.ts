@@ -98,11 +98,11 @@ export type Lider = {
 export const lideres: Lider[] = pila.map((nombre, i) => {
   const zona = zonas[i % zonas.length];
   const registrados = entre(60, 420);
-  const inflado = i === 4 || i === 11 || i === 17;
-  const validados = Math.round(registrados * (inflado ? 0.32 + r() * 0.12 : 0.62 + r() * 0.33));
-  const duplicadosConOtros = Math.round(registrados * (inflado ? 0.22 + r() * 0.1 : r() * 0.06));
+  const conRepetidos = i === 4 || i === 11 || i === 17;
+  const validados = Math.round(registrados * (conRepetidos ? 0.32 + r() * 0.12 : 0.62 + r() * 0.33));
+  const duplicadosConOtros = Math.round(registrados * (conRepetidos ? 0.22 + r() * 0.1 : r() * 0.06));
   const tareasAsignadas = entre(8, 30);
-  const tareasHechas = Math.round(tareasAsignadas * (inflado ? 0.3 + r() * 0.3 : 0.55 + r() * 0.45));
+  const tareasHechas = Math.round(tareasAsignadas * (conRepetidos ? 0.3 + r() * 0.3 : 0.55 + r() * 0.45));
   const meta = entre(150, 400);
   const s = { registrados, validados, duplicadosConOtros, tareasHechas, tareasAsignadas, meta };
   return { id: `l${i + 1}`, nombre, zonaId: zona.id, telefono: `+57 30${entre(0, 9)} 000 ${String(1000 + i).slice(-4)}`, ...s, indice: indiceLider(s) };

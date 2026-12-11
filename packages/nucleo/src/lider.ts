@@ -45,7 +45,7 @@ export function cumplimientoDesdeTotales(t: TotalesCumplimiento): CumplimientoPo
       motivo: `Hacen falta al menos ${MINIMO_MESAS_CUMPLIMIENTO} mesas con E-14 revisado y ${MINIMO_APOYOS_CUMPLIMIENTO} apoyos para compararlos sin exponer a nadie.`,
     };
   }
-  // El crecimiento solo se calcula si todas las mesas tienen histórico: mezclar mesas con y sin él lo inflaría.
+  // El crecimiento solo se calcula si todas las mesas tienen histórico: mezclar mesas con y sin él lo exageraría.
   const base = t.mesasSinHistorico === 0 ? t.votosHistoricos : null;
   return {
     suficiente: true, mesas: t.mesas, apoyos: t.apoyos, votos: t.votos, advertencia,

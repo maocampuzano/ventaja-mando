@@ -70,13 +70,15 @@
 .guia-papel {
   /* Siempre clara, aunque el panel esté en modo sala. */
   --texto: #16213b; --tenue: #5a6680; --linea: #dce2ec; --panel-2: #eef1f7; --resalte: #edf2ff; --azul-texto: #1846c9;
-  background: #fff; font-size: 11pt;
+  background: #fff; font-size: 10.5pt;
 }
 .guia-hoja { padding: 0; break-before: page; }
-.guia-papel .guia-cap { gap: 12px; }
+.guia-papel .guia-cap { gap: 9px; }
+.guia-papel .guia-ley { padding: 10px 14px; }
+.guia-papel .guia-pasos li, .guia-papel .guia-seccion p, .guia-papel .guia-papel-campana p { line-height: 1.42; }
 .guia-papel .guia-cap h2 { font-size: 22pt; }
 .guia-papel .guia-promesa { font-size: 12.5pt; }
-.guia-papel .guia-captura img { max-height: 118mm; object-fit: cover; object-position: top; }
+.guia-papel .guia-captura img { max-height: 88mm; object-fit: cover; object-position: top; }
 .guia-papel .guia-pasos { gap: 7px; }
 .guia-lead { font-size: 12.5pt; line-height: 1.5; color: var(--tenue); max-width: 70ch; }
 
@@ -117,3 +119,40 @@
 @page { size: A4; margin: 18mm 16mm 16mm; }
 /* La portada va a sangre: sin márgenes ni pie de página. */
 @page :first { margin: 0; }
+
+/* Profundidad: papel en la campaña, secciones, tablas y recorridos ------------------------------------------- */
+.guia-papel-campana { max-width: 78ch; padding: 2px 0 2px 16px; border-left: 3px solid var(--linea); }
+.guia-papel-campana strong { display: block; font-size: 13px; color: var(--azul-texto); margin-bottom: 2px; }
+.guia-papel-campana p { margin: 0; line-height: 1.55; }
+.guia-subtitulo, .guia-seccion h3 { margin: 4px 0 0; font-size: 16px; font-weight: 700; }
+.guia-seccion { display: grid; gap: 8px; max-width: 86ch; }
+.guia-seccion p { margin: 0; line-height: 1.55; }
+.guia-seccion ul { margin: 0; padding-left: 20px; display: grid; gap: 5px; line-height: 1.5; }
+.guia-tabla-marco { overflow-x: auto; border: 1px solid var(--linea); border-radius: var(--radio-m); }
+.guia-tabla { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.45; }
+.guia-tabla th, .guia-tabla td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--fila-linea, var(--linea)); }
+.guia-tabla thead th { background: var(--panel-2); font-weight: 700; color: var(--tenue); font-size: 12px; }
+.guia-tabla tbody th { font-weight: 700; white-space: nowrap; }
+.guia-tabla tr:last-child th, .guia-tabla tr:last-child td { border-bottom: 0; }
+
+.guia-flujo { margin: 0; padding: 16px; border-radius: var(--radio-l); background: var(--panel-2); }
+.guia-flujo figcaption { font-weight: 700; margin-bottom: 12px; }
+.guia-flujo ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px; counter-reset: flujo; }
+.guia-flujo li { position: relative; counter-increment: flujo; display: grid; gap: 4px; align-content: start; padding: 12px; border-radius: var(--radio-m); background: var(--panel); border: 1px solid var(--linea); }
+.guia-flujo li::before { content: counter(flujo); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--acento); color: #fff; font-size: 11px; font-weight: 700; }
+.guia-flujo li:not(:last-child)::after { content: "→"; position: absolute; right: -18px; top: 50%; transform: translateY(-50%); color: var(--azul-texto); font-weight: 700; }
+.guia-flujo strong { font-size: 13px; line-height: 1.25; }
+.guia-flujo span { font-size: 12px; color: var(--tenue); line-height: 1.35; }
+.guia-flujo-vuelta { margin: 12px 0 0; font-size: 13px; color: var(--azul-texto); font-weight: 600; }
+.guia-flujo-vuelta::before { content: "↺ "; }
+
+@media screen and (max-width: 860px) {
+  .guia-flujo ol { grid-template-columns: 1fr; gap: 14px; }
+  .guia-flujo li:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -15px; transform: translateX(-50%); }
+}
+.guia-papel .guia-tabla { font-size: 9pt; }
+.guia-papel .guia-flujo li { padding: 8px; }
+.guia-papel .guia-seccion, .guia-papel .guia-tabla-marco, .guia-papel .guia-flujo, .guia-papel .guia-ley,
+.guia-papel .guia-consejo, .guia-papel .guia-papel-campana, .guia-papel .guia-pasos li { break-inside: avoid; }
+.guia-papel .guia-subtitulo, .guia-papel .guia-seccion h3 { break-after: avoid; }
+.guia-papel .guia-tabla-marco { overflow: visible; }

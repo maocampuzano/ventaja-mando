@@ -218,7 +218,7 @@ type StatsLider = { registrados: number; validados: number; duplicadosConOtros: 
 
 export function indiceLider(s: StatsLider) {
   const calidad    = s.registrados ? s.validados / s.registrados : 0;              // qué tanto de lo que trae es real
-  const limpieza   = s.registrados ? 1 - s.duplicadosConOtros / s.registrados : 1; // castiga las listas infladas
+  const limpieza   = s.registrados ? 1 - s.duplicadosConOtros / s.registrados : 1; // castiga las listas con muchos repetidos
   const ejecucion  = s.tareasAsignadas ? s.tareasHechas / s.tareasAsignadas : 0;
   const avanceMeta = s.meta ? Math.min(1, s.validados / s.meta) : 0;
   const total = 0.35 * calidad + 0.25 * limpieza + 0.2 * ejecucion + 0.2 * avanceMeta;

@@ -32,10 +32,10 @@ describe("indiceLider", () => {
     expect(indiceLider({ ...base, validados: 600, registrados: 600 }).componentes.avanceMeta).toBe(1);
   });
 
-  it("castiga las listas infladas con duplicados", () => {
-    const inflado = indiceLider({ ...base, duplicadosConOtros: 80 });
-    expect(inflado.componentes.limpieza).toBeCloseTo(0.6);
-    expect(inflado.total).toBeLessThan(indiceLider(base).total);
+  it("castiga las listas con muchos repetidos", () => {
+    const conRepetidos = indiceLider({ ...base, duplicadosConOtros: 80 });
+    expect(conRepetidos.componentes.limpieza).toBeCloseTo(0.6);
+    expect(conRepetidos.total).toBeLessThan(indiceLider(base).total);
   });
 });
 

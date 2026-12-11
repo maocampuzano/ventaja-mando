@@ -1,12 +1,72 @@
 // La guía de uso dentro del panel (Ayuda) y la misma guía lista para imprimir a PDF (?guia=imprimir).
 // El contenido está en guia.ts; las capturas, en public/guia (las toma `npm run guia:capturas`).
 import { useMemo, useState } from "react";
-import { ARCHIVO_PDF, CAPITULOS, PARTES, URL_DEMO, type Capitulo } from "./guia";
+import { ARCHIVO_PDF, CAPITULOS, PARTES, URL_DEMO, type Capitulo, type Diagrama, type Seccion } from "./guia";
 import { Logo } from "../comunes";
 import "./guia.css";
 
 
 const capitulosDe = (parte: string) => CAPITULOS.filter((c) => c.parte === parte);
+const NUMEROS_EN_LETRAS = ["", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce",
+  "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte", "veintiuno", "veintidós",
+  "veintitrés", "veinticuatro", "veinticinco"];
+const enLetras = (n: number) => NUMEROS_EN_LETRAS[n] ?? String(n);
+
+/** Los recorridos que explica la guía, paso a paso. Son una secuencia, por eso van numerados y con flechas. */
+const FLUJOS: Record<Diagrama, { titulo: string; pasos: { titulo: string; detalle: string }[]; vuelta?: string }> = {
+  "flujo-base": {
+    titulo: "El recorrido de un registro",
+    pasos: [
+      { titulo: "Registro con autorización", detalle: "Celular del líder, planilla en papel, Excel o formulario" },
+      { titulo: "Cola del teléfono", detalle: "Guarda sin señal y envía sola, una sola vez" },
+      { titulo: "Base de la campaña", detalle: "Entra «sin contactar»; se revisan repetidos" },
+      { titulo: "Contacto y validación", detalle: "Llamadas, mensajes y visitas; la coordinación valida" },
+      { titulo: "Mapa, índice y Asesor IA", detalle: "Cifras agregadas para decidir" },
+    ],
+    vuelta: "Las tareas que aprueba la gerencia vuelven a tierra, a los líderes.",
+  },
+  "flujo-dia-e": {
+    titulo: "El recorrido de un reporte el día E",
+    pasos: [
+      { titulo: "Testigo en su mesa", detalle: "Llegada, novedades y foto del E-14" },
+      { titulo: "App del testigo", detalle: "Guarda sin señal y envía sola" },
+      { titulo: "Centro de mando", detalle: "Semáforo por mesa y novedades con responsable" },
+      { titulo: "Revisión humana", detalle: "Una persona compara cada E-14 con su foto" },
+      { titulo: "Consolidación privada", detalle: "Suma de E-14 revisados y cumplimiento de líderes" },
+    ],
+  },
+};
+
+function Flujo({ d }: { d: Diagrama }) {
+  const f = FLUJOS[d];
+  return (
+    <figure className="guia-flujo" aria-label={f.titulo}>
+      <figcaption>{f.titulo}</figcaption>
+      <ol>
+        {f.pasos.map((p) => <li key={p.titulo}><strong>{p.titulo}</strong><span>{p.detalle}</span></li>)}
+      </ol>
+      {f.vuelta && <p className="guia-flujo-vuelta">{f.vuelta}</p>}
+    </figure>
+  );
+}
+
+function SeccionGuia({ s }: { s: Seccion }) {
+  return (
+    <section className="guia-seccion">
+      <h3>{s.titulo}</h3>
+      {s.parrafos?.map((t) => <p key={t}>{t}</p>)}
+      {s.lista && <ul>{s.lista.map((t) => <li key={t}>{t}</li>)}</ul>}
+      {s.tabla && (
+        <div className="guia-tabla-marco">
+          <table className="guia-tabla">
+            <thead><tr>{s.tabla.columnas.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
+            <tbody>{s.tabla.filas.map((f) => <tr key={f[0]}>{f.map((c, i) => (i === 0 ? <th key={i} scope="row">{c}</th> : <td key={i}>{c}</td>))}</tr>)}</tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
 const enlaceDemo = (c: Capitulo) => `${URL_DEMO}/${c.practicar}`;
 
 /** Un capítulo: lo mismo en pantalla y en papel. */
@@ -24,14 +84,25 @@ function CapituloGuia({ c, numero }: { c: Capitulo; numero: number }) {
         <div><dt>Quién lo usa</dt><dd>{c.roles}</dd></div>
         <div><dt>Dónde está</dt><dd>{c.ruta}</dd></div>
       </dl>
-      <figure className="guia-captura">
-        <img src={`guia/${c.pantalla}.jpg`} alt={`Pantalla de ${c.titulo} en la demostración, con datos ficticios`} loading="lazy" />
-      </figure>
+      {c.papel && (
+        <aside className="guia-papel-campana" aria-label="Su papel en la campaña">
+          <strong>Su papel en la campaña</strong>
+          <p>{c.papel}</p>
+        </aside>
+      )}
+      {c.diagrama && <Flujo d={c.diagrama} />}
+      {c.pantalla && (
+        <figure className="guia-captura">
+          <img src={`guia/${c.pantalla}.jpg`} alt={`Pantalla de ${c.titulo} en la demostración, con datos ficticios`} loading="lazy" />
+        </figure>
+      )}
+      <h3 className="guia-subtitulo">Paso a paso</h3>
       <ol className="guia-pasos">
         {c.pasos.map((p) => (
           <li key={p.titulo}><span><strong>{p.titulo}.</strong> {p.texto}</span></li>
         ))}
       </ol>
+      {c.secciones?.map((s) => <SeccionGuia key={s.titulo} s={s} />)}
       {c.ley && (
         <aside className="guia-ley" aria-label="Lo que dice la ley">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg>
@@ -108,7 +179,6 @@ export function Ayuda() {
 
 /** La guía completa para imprimir a PDF: portada, índice con enlaces, partes y capítulos. */
 export function GuiaImprimible() {
-  const fecha = new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date());
   return (
     <div className="guia guia-papel">
       <section className="guia-portada">
@@ -117,13 +187,13 @@ export function GuiaImprimible() {
         <div className="guia-portada-texto">
           <h1>Guía de Comando</h1>
           <p className="guia-portada-sub">Para el candidato y la gerencia de campaña</p>
-          <p className="guia-portada-pie">Comando de Ventaja Electoral, edición Colombia. Actualizada el {fecha}.</p>
+          <p className="guia-portada-pie">Comando de Ventaja Electoral, edición Colombia.</p>
         </div>
       </section>
 
       <section className="guia-hoja guia-indice-papel" aria-label="Índice">
         <h2>Qué encontrará</h2>
-        <p className="guia-lead">Dieciséis capítulos, en el orden en que una campaña los necesita. Cada uno dice para qué sirve la pantalla, dónde está, qué hacer paso a paso y qué exige la ley. Toque un capítulo para ir a él.</p>
+        <p className="guia-lead">{enLetras(CAPITULOS.length).replace(/^./, (x) => x.toUpperCase())} capítulos, en el orden en que una campaña los necesita. Primero, cómo está pensado Comando: los roles, el recorrido de la información y las cifras. Después, cada módulo: su papel en la campaña, dónde está, qué hacer paso a paso, los detalles que importan y qué exige la ley. Toque un capítulo para ir a él.</p>
         {PARTES.map((p) => (
           <div key={p.id} className="guia-indice-bloque">
             <h3>{p.titulo}</h3>
