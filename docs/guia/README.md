@@ -6,7 +6,10 @@ La guía enseña a usar Comando por rol, con pantallas reales de la demostració
 
 | Archivo | Qué es |
 |---|---|
-| `apps/web/src/ayuda/guia.ts` | El contenido: partes y capítulos, cada uno con su promesa, ruta en el menú, pasos, «Lo que dice la ley» y consejo. Es la única fuente: de aquí salen la página de Ayuda del panel, el PDF y, después, los guiones de los videos. |
+| `apps/web/src/ayuda/guia.ts` | El contenido de la guía del candidato y la gerencia: partes y capítulos, cada uno con su promesa, su papel en la campaña, pasos, secciones (tablas y listas), «Lo que dice la ley» y consejo. |
+| `apps/web/src/ayuda/guiaLider.ts` y `guiaTestigo.ts` | El contenido de las guías cortas del líder y del testigo. |
+| `apps/web/src/ayuda/guias.ts` | Las tres guías juntas (título, portada, PDF, cierre) y el enlace para practicar de cada capítulo. Es la única fuente: de aquí salen la Ayuda del panel, los PDF y, después, los guiones de los videos. |
+| `apps/movil/guia/capturas.spec.ts` | Recorre la app del líder y del testigo (vista web, modo demo, tamaño de celular) y guarda sus capturas como `app-*.jpg`. |
 | `apps/web/guia/pantallas.ts` | Qué pantalla se fotografía, con qué rol de la demo y en qué vista. |
 | `apps/web/guia/capturas.spec.ts` | El programa que recorre la demo y guarda las capturas. |
 | `apps/web/guia/pdf.spec.ts` | Arma el PDF de la guía a partir de la página `?guia=imprimir` del panel. |
@@ -21,6 +24,10 @@ Cuando cambie una pantalla, se vuelven a tomar todas. En la carpeta del proyecto
 npm run guia:capturas -w apps/web
 ```
 
+```bash
+npm run guia:capturas -w apps/movil
+```
+
 Con `MAPTILER_KEY` en el `.env`, el mapa sale con el mapa real; sin ella, con el de demostración. Para ver el texto de cada pantalla mientras se escribe la guía, agregue `GUIA_TEXTOS=<carpeta>` antes del comando.
 
 Después de las capturas, o si cambió un texto de `guia.ts`, se vuelve a armar el PDF:
@@ -29,7 +36,7 @@ Después de las capturas, o si cambió un texto de `guia.ts`, se vuelve a armar 
 npm run guia:pdf -w apps/web
 ```
 
-El PDF queda en `apps/web/public/guia/comando-guia-candidato-y-gerencia.pdf` y el panel lo ofrece en Ayuda → «Descargar la guía en PDF».
+Quedan cuatro PDF en `apps/web/public/guia/`: la guía del candidato y la gerencia, la del líder, la del testigo y la tarjeta del testigo para el día E (una página). El panel los ofrece en Ayuda: la primera con «Descargar la guía en PDF» y las otras tres en «Guías para su equipo».
 
 La prueba `apps/web/src/ayuda/guia.test.ts` falla si un capítulo apunta a una pantalla sin captura o si su enlace a la demo no coincide.
 
@@ -44,7 +51,7 @@ La prueba `apps/web/src/ayuda/guia.test.ts` falla si un capítulo apunta a una p
 
 1. Contenido de la guía del candidato y la gerencia, y capturas automáticas. *(hecha)*
 2. PDF con índice navegable y página de Ayuda dentro del panel. *(hecha)*
-3. Guías cortas del líder y del testigo, y tarjeta imprimible para el día E.
+3. Guías cortas del líder y del testigo, y tarjeta imprimible para el día E. *(hecha)*
 4. Botón «?» en cada pantalla y recorrido guiado la primera vez.
 5. Videos: completo y clips cortos por capítulo, con voz generada con IA en tono comercial. Por ahora no se publican en YouTube (decisión de Mauricio del 11/12/2026).
 6. Opcional: el Asesor IA responde dudas de uso a partir de la guía.

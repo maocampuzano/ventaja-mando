@@ -1,0 +1,135 @@
+// Guía corta del líder (fase 3 de la guía, docs/guia/README.md). El líder trabaja desde el celular, en la web de
+// Comando instalada como aplicación. Las capturas son de la app en modo demo, con datos ficticios.
+import type { Capitulo, Parte } from "./guia";
+
+export const PARTES_LIDER: Parte[] = [
+  { id: "app", titulo: "Su trabajo en la app", entrada: "Entrar, registrar a su gente, escanear planillas y escribirles, con o sin señal." },
+  { id: "reglas", titulo: "Reglas del líder", entrada: "Lo que protege a su gente, a la campaña y a usted." },
+];
+
+export const CAPITULOS_LIDER: Capitulo[] = [
+  {
+    id: "lider-entrar",
+    parte: "app",
+    titulo: "Entrar e instalar la app",
+    promesa: "Con un enlace y su correo, Comando queda en su celular como cualquier aplicación.",
+    roles: "Líder",
+    ruta: "El enlace de invitación que le envía su coordinador",
+    pantalla: "app-entrada",
+    practicar: "app",
+    papel: "La app es su libreta de trabajo: ahí registra a las personas que suma, con su autorización, y ve sus tareas y su meta. Lo que registra le llega a su coordinador sin que tenga que mandar listas ni fotos por WhatsApp.",
+    pasos: [
+      { titulo: "Abra el enlace de su invitación", texto: "Su coordinador le envía un enlace. Ábralo en el celular, cree su contraseña y entre con el correo con el que lo invitaron. La primera vez necesita señal." },
+      { titulo: "Instálela en la pantalla de inicio", texto: "En Android, en Chrome, toque el menú (los tres puntos) y «Instalar aplicación». En iPhone, en Safari, toque Compartir y «Agregar a pantalla de inicio». Desde ese momento se abre con un toque, como cualquier app." },
+      { titulo: "Úsela con o sin señal", texto: "Después de entrar la primera vez, la app funciona sin señal: lo que registre queda guardado en el teléfono y se envía solo cuando vuelva la conexión." },
+    ],
+    consejo: "Si comparte el celular con alguien, cierre sesión al terminar. La app no lo deja salir mientras tenga registros sin enviar, para que no se pierdan.",
+  },
+  {
+    id: "lider-hoy",
+    parte: "app",
+    titulo: "Hoy: sus tareas y su meta",
+    promesa: "Lo que la campaña le pide hoy y cuánto le falta para su meta.",
+    roles: "Líder",
+    ruta: "App → Hoy",
+    pantalla: "app-lider-hoy",
+    practicar: "app",
+    pasos: [
+      { titulo: "Cumpla sus tareas", texto: "Su coordinador o la gerencia le asignan tareas: visitar simpatizantes, invitar a una reunión, escanear una planilla. Cuando termine una, tóquela para marcarla hecha." },
+      { titulo: "Mire su meta", texto: "«Mi meta» cuenta solo a las personas que su coordinador ya validó. Debajo dice cuántas están esperando validación." },
+      { titulo: "Use los atajos", texto: "«Registrar persona» y «Escanear planilla» llevan directo a esas pantallas." },
+    ],
+    consejo: "Su meta sube cuando su coordinador valida a su gente, no solo cuando la registra: registre bien y con datos reales.",
+  },
+  {
+    id: "lider-registrar",
+    parte: "app",
+    titulo: "Registrar a una persona",
+    promesa: "Cada persona que suma queda en la base con su autorización, en un minuto.",
+    roles: "Líder",
+    ruta: "App → Registrar",
+    pantalla: "app-lider-registrar",
+    practicar: "app",
+    papel: "Es el corazón del trabajo del líder. Un registro con datos reales y autorización clara vale más que diez sin ella: es el que la campaña puede contactar, validar y contar.",
+    pasos: [
+      { titulo: "Escriba los datos", texto: "Nombre completo (obligatorio). El celular y la cédula son opcionales: pídalos solo si la persona quiere darlos." },
+      { titulo: "Lea la autorización", texto: "Léale o muéstrele el texto de autorización de datos. Marque para qué autoriza: contacto de la campaña (llamadas, SMS y correo) o invitaciones a actividades en su territorio." },
+      { titulo: "Deje la prueba", texto: "Tome la foto del formato firmado o marque «La persona leyó el texto en mi pantalla y aceptó». Sin una de las dos, la app no guarda el registro." },
+      { titulo: "Guarde", texto: "Toque «Guardar registro». La persona aparece en «Mi gente» como «Por enviar» hasta que llegue al servidor." },
+    ],
+    ley: "Ley 1581 de 2012: nadie se guarda sin autorización, y la persona puede pedir que la saquen cuando quiera. La app nunca pregunta por quién va a votar.",
+  },
+  {
+    id: "lider-planilla",
+    parte: "app",
+    titulo: "Escanear una planilla",
+    promesa: "Una foto de la planilla en papel y la campaña se encarga de pasarla a la base.",
+    roles: "Líder",
+    ruta: "App → Planilla",
+    pantalla: "app-lider-planilla",
+    practicar: "app",
+    pasos: [
+      { titulo: "Use la planilla de la campaña", texto: "Cada hoja impresa trae un código QR con su lote y su nombre, y el texto de autorización que firma cada persona." },
+      { titulo: "Tome la foto", texto: "De frente, con buena luz y la hoja completa, una foto por hoja. Si no hay señal, la foto se guarda y se envía sola después." },
+      { titulo: "La campaña la revisa", texto: "La IA lee la hoja y una persona de la coordinación revisa cada fila contra la foto. Solo cuentan las filas con firma." },
+    ],
+    consejo: "Revise que cada persona firme su renglón antes de tomar la foto: una fila sin firma no se registra.",
+  },
+  {
+    id: "lider-gente",
+    parte: "app",
+    titulo: "Mi gente y WhatsApp",
+    promesa: "Su lista, con el estado de cada persona y un botón para escribirle desde su WhatsApp.",
+    roles: "Líder",
+    ruta: "App → Mi gente",
+    pantalla: "app-lider-gente",
+    practicar: "app",
+    pasos: [
+      { titulo: "Mire el estado de cada persona", texto: "Sin contactar, contactada, validada o comprometida. Arriba aparecen las que todavía están en su teléfono, por enviar." },
+      { titulo: "Escríbale por WhatsApp", texto: "El botón WhatsApp abre su propio WhatsApp con un saludo listo. Usted lo revisa y lo envía: la app no envía nada sola." },
+      { titulo: "Respete a quien dijo que no", texto: "Si la persona retiró su autorización, pidió no recibir más mensajes o su autorización no incluye que la campaña le escriba, no aparece el botón y la app le dice por qué." },
+    ],
+    ley: "WhatsApp es solo de persona a persona. Nada de bots, envíos masivos ni listas reenviadas a grupos.",
+  },
+  {
+    id: "lider-envios",
+    parte: "app",
+    titulo: "Sin señal: la franja y los envíos",
+    promesa: "Trabaje en la vereda sin señal: nada se pierde y nada se envía dos veces.",
+    roles: "Líder",
+    ruta: "App → franja de arriba → Envíos",
+    pantalla: "app-lider-envios",
+    practicar: "app",
+    pasos: [
+      { titulo: "Mire la franja de arriba", texto: "Dice «Todo enviado» o cuántos registros esperan señal. Si alguno tiene un problema, se pone roja." },
+      { titulo: "Abra los envíos", texto: "Al tocar la franja ve lo que falta por enviar y lo último que se envió. Con señal, «Enviar ahora» lo intenta de inmediato." },
+      { titulo: "Corrija lo que tenga problema", texto: "Si el servidor rechaza un registro (por ejemplo, la persona ya estaba en la base), aparece «Con problema»: corríjalo o descártelo." },
+    ],
+    consejo: "No desinstale la app ni borre los datos del navegador mientras la franja diga que hay registros esperando señal.",
+  },
+  {
+    id: "lider-reglas",
+    parte: "reglas",
+    titulo: "Lo que nunca se hace",
+    promesa: "Seis reglas que protegen a su gente, a la campaña y a usted.",
+    roles: "Líder",
+    ruta: "Siempre",
+    practicar: "",
+    pasos: [
+      { titulo: "Pida autorización siempre", texto: "Nadie entra a la base sin autorizarlo. Si la persona duda, no la registre." },
+      { titulo: "No ofrezca nada a cambio del voto", texto: "Ni dinero, ni mercados, ni empleo, ni ayudas. Es un delito (art. 390 del Código Penal) y la campaña no lo respalda." },
+    ],
+    secciones: [
+      {
+        titulo: "Además",
+        lista: [
+          "No pregunte por quién va a votar la persona: la app no lo registra.",
+          "No comparta su lista con nadie fuera de la campaña ni la reenvíe por WhatsApp.",
+          "No consulte el puesto de votación de otras personas con su cédula.",
+          "No registre a la misma persona dos veces ni con otro líder: Comando lo detecta y le resta a su índice.",
+        ],
+      },
+    ],
+    ley: "Estas reglas no son de Comando: vienen de la ley electoral y de la Ley 1581. Comando las hace fáciles de cumplir.",
+  },
+];
